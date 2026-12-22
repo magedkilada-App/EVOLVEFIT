@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EvolveFit" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="exercises.js"></script>
   <script src="camera-coach.js"></script>
   <style>
@@ -1177,7 +1177,105 @@
       background: #102820;
       border: 1.5px solid var(--border);
     }
-    #aiCamVideo { display: none; }
+    #aiCamVideo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+    .warmup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #eef6f2;
+      border: 1px solid #d4e6dd;
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .warmup-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .warmup-chip {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #cfe3d9;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tier-step-btns {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .tier-step-btn {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+    .tier-step-btn:hover { background: var(--primary-light); color: var(--primary-dark); }
+    .option-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    .pain-alert-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 10px 0;
+    }
+    .cam-angle-pill {
+      background: #fff4ec;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .copy-fallback-box {
+      margin-top: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .copy-fallback-box input {
+      width: 100%;
+      font-size: 12px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .cheer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cheer-del-btn {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 5px 7px;
+      border-radius: 8px;
+    }
+    .cheer-del-btn:hover { background: var(--danger-light); color: var(--danger); }
     #aiCamCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-placeholder {
       position: absolute;
@@ -1359,8 +1457,8 @@
             </div>
             <div class="hero-stats">
               <div class="stat-box">
-                <span id="statStreak" class="stat-val">1</span>
-                <span class="stat-lbl">Day Streak</span>
+                <span id="statStreak" class="stat-val">0</span>
+                <span id="statWeekLbl" class="stat-lbl">This Week</span>
               </div>
               <div class="stat-box">
                 <span id="statSessions" class="stat-val">0</span>
@@ -1372,8 +1470,8 @@
               </div>
             </div>
             <div class="hero-actions">
-              <button onclick="openCoachModal('push_0')">🎬 First Demo</button>
-              <button class="ghost" onclick="quickCompleteDemo()">✨ Quick-Complete</button>
+              <button onclick="openCoachModal('push_' + state.tiers.push)">🎬 Form Guide</button>
+              <button class="ghost" onclick="openCoachModal('bonus_cat_cow')">🧘‍♀️ 2-Min Warm-Up</button>
             </div>
           </div>
 
@@ -1394,6 +1492,14 @@
         </div>
 
         <div class="today-right">
+          <div class="warmup-bar thai">
+            <span style="font-weight:700; color:var(--primary-dark);">🌿 Warm-Up (2 min · วอร์มอัพก่อนเริ่ม):</span>
+            <div class="warmup-chips">
+              <button class="warmup-chip" onclick="openCoachModal('bonus_cat_cow')">🐱 Cat-Cow</button>
+              <button class="warmup-chip" onclick="openCoachModal('bonus_arm_circles')">🌸 Arm Circles</button>
+              <button class="warmup-chip" onclick="openCoachModal('bonus_step_jacks')">🌟 Step Jacks</button>
+            </div>
+          </div>
           <div class="section-title" style="margin-top:0;">
             <span>Today's Moves · ท่าออกกำลังกายวันนี้</span>
             <button class="btn-chip thai" onclick="openAddExerciseModal()" style="padding:6px 11px; font-size:11.5px;">+ Add Exercise · เพิ่มท่า</button>
@@ -1453,11 +1559,11 @@
       <div class="watch-grid">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:16px;">⌚ เชื่อมต่อ Apple Watch Ultra 2</strong>
+          <strong style="font-size:16px;">⌚ เชื่อมต่อ Apple Watch</strong>
           <span id="watchProgressText" class="btn-chip">0/4 เสร็จแล้ว</span>
         </div>
         <p class="muted" style="margin:6px 0 0;">
-          ตั้งค่าบน <strong>iPhone 16 Pro Max</strong> ครั้งเดียว เพื่อให้คัดลอกสรุปการออกกำลังกายอัตโนมัติทุกครั้งที่จบเซสชัน
+          ตั้งค่าบน <strong>iPhone</strong> ครั้งเดียว เพื่อให้คัดลอกสรุปการออกกำลังกายอัตโนมัติทุกครั้งที่จบเซสชัน
         </p>
         <div class="progress-bar-wrap">
           <div id="watchProgressBar" class="progress-bar-fill" style="width:0%;"></div>
@@ -1482,9 +1588,8 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong style="font-size:15px;">📥 วางสรุปจาก Apple Watch</strong>
-          <button class="btn-chip" onclick="demoPasteWatch()">Demo Paste</button>
         </div>
-        <textarea id="watchImportInput" rows="3" placeholder="วางข้อความสรุปจาก Apple Watch ที่นี่ เช่น Indoor Strength 32 min, 245 kcal, Avg HR 136 bpm..."></textarea>
+        <textarea id="watchImportInput" rows="3" placeholder="วางข้อความสรุปจาก Apple Watch ที่นี่ เช่น Indoor Strength 32 min... (ข้อมูลรายละเอียดจะเก็บส่วนตัวบนเครื่อง ไม่แชร์ให้เพื่อนดู)"></textarea>
         <button class="btn-primary" style="margin-top:10px;" onclick="importWatchWorkout()">
           บันทึกและปรับตารางครั้งหน้า
         </button>
@@ -1515,7 +1620,7 @@
 
         <div style="margin-top:12px;">
           <div class="toggle-row">
-            <span style="font-size:13px; font-weight:600;">Show Streak &amp; Sessions</span>
+            <span style="font-size:13px; font-weight:600;">Show Weekly &amp; Total Sessions</span>
             <label class="switch"><input type="checkbox" id="privStreak" onchange="updatePrivacy()" /><span class="slider"></span></label>
           </div>
           <div class="toggle-row">
@@ -1541,6 +1646,10 @@
         <div class="row-gap" style="margin-bottom:8px;">
           <button class="btn-outline" onclick="copyInviteApp()">🎁 Invite Friends to App</button>
           <button class="btn-outline" onclick="openSupporterView(true)">👀 Preview Supporter View</button>
+        </div>
+        <div id="manualCopyBox" class="copy-fallback-box hidden">
+          <div class="muted" style="font-size:11px; margin-bottom:4px;">Tap &amp; hold to copy manually · แตะค้างเพื่อคัดลอก:</div>
+          <input type="text" id="manualCopyInput" readonly onclick="this.select()" />
         </div>
       </div>
 
@@ -1619,30 +1728,40 @@
 
   <!-- CHECK-IN MODAL -->
   <div id="checkInModal" class="modal-backdrop">
-    <div class="modal-sheet">
+    <div class="modal-sheet thai">
       <div class="modal-head">
-        <h3>Post-Workout Check-In</h3>
+        <h3>Post-Workout Check-In · บันทึกหลังออกกำลังกาย</h3>
         <button class="close-x" onclick="closeModal('checkInModal')">✕</button>
       </div>
-      <p class="muted" style="margin-top:0;">How did today's session feel? EvolveFit will adapt your next workout.</p>
+      <p class="muted" style="margin-top:0;">How did today's session feel? · วันนี้รู้สึกอย่างไรบ้าง? แอปจะปรับความเหมาะสมให้ครั้งหน้า</p>
 
-      <strong style="font-size:13px;">1. Effort Level</strong>
+      <strong style="font-size:13px;">1. Effort Level · ระดับความเหนื่อย</strong>
       <div class="option-grid">
-        <button class="option-card" data-effort="easy" onclick="selectEffort('easy')">😌<br/>Too Easy</button>
-        <button class="option-card selected" data-effort="right" onclick="selectEffort('right')">💪<br/>Just Right</button>
-        <button class="option-card" data-effort="hard" onclick="selectEffort('hard')">🥵<br/>Too Hard</button>
+        <button class="option-card" data-effort="easy" onclick="selectEffort('easy')">😌<br/>Too Easy<br/><span style="font-size:10.5px; opacity:0.8;">เบาไป</span></button>
+        <button class="option-card selected" data-effort="right" onclick="selectEffort('right')">💪<br/>Just Right<br/><span style="font-size:10.5px; opacity:0.8;">กำลังดี</span></button>
+        <button class="option-card" data-effort="hard" onclick="selectEffort('hard')">🥵<br/>Too Hard<br/><span style="font-size:10.5px; opacity:0.8;">หนักไป</span></button>
       </div>
 
-      <strong style="font-size:13px;">2. How does your body feel?</strong>
-      <div class="option-grid">
-        <button class="option-card selected" data-feel="strong" onclick="selectFeel('strong')">✨<br/>Strong</button>
-        <button class="option-card" data-feel="sore" onclick="selectFeel('sore')">🩹<br/>Mild Sore</button>
-        <button class="option-card" data-feel="tired" onclick="selectFeel('tired')">🔋<br/>Low Energy</button>
+      <strong style="font-size:13px;">2. How does your body feel? · ร่างกายรู้สึกอย่างไร?</strong>
+      <div class="option-grid-4">
+        <button class="option-card selected" data-feel="strong" onclick="selectFeel('strong')">✨<br/>Strong · สดชื่นแข็งแรง</button>
+        <button class="option-card" data-feel="sore" onclick="selectFeel('sore')">🩹<br/>Mild Sore · ตึงเมื่อยเล็กน้อย</button>
+        <button class="option-card" data-feel="tired" onclick="selectFeel('tired')">🔋<br/>Low Energy · เพลีย/ล้า</button>
+        <button class="option-card" data-feel="hurt" onclick="selectFeel('hurt')">🤕<br/>Something Hurt · มีอาการเจ็บ</button>
+      </div>
+
+      <div id="painSafetyBox" class="pain-alert-box hidden">
+        <strong>⚠️ Listen to your body · หยุดพักเมื่อมีอาการเจ็บ:</strong><br/>
+        Stop any move that causes sharp or joint pain, rest, and step down to an easier tier next time. If pain persists, consult a doctor.<br/>
+        หากมีอาการเจ็บแปลบหรือเจ็บข้อ ให้หยุดท่านั้นทันที พักฟื้น และลดระดับท่าในครั้งหน้า หากยังไม่ดีขึ้นควรปรึกษาแพทย์<br/><br/>
+        <strong>🚨 Emergency signs (stop immediately &amp; call 1669 in Thailand / 911 in US):</strong>
+        Chest discomfort; pain/discomfort in arm, back, neck, jaw, or stomach; shortness of breath; cold sweat; nausea; rapid/irregular heartbeat; unusual tiredness; or lightheadedness.<br/>
+        <strong>สัญญาณอันตราย (หยุดทันทีและโทร 1669):</strong> แน่นหรือเจ็บหน้าอก ปวดร้าวแขน/หลัง/คอ/กราม/ท้อง หายใจไม่อิ่ม เหงื่อออกตัวเย็น คลื่นไส้ ใจสั่น เหนื่อยผิดปกติ หรือหน้ามืดเวียนหัว
       </div>
 
       <div id="nextSessionPreview" class="preview-box"></div>
 
-      <button class="btn-primary" onclick="submitCheckIn()">Save &amp; Evolve Next Session</button>
+      <button id="saveCheckInBtn" class="btn-primary" onclick="submitCheckIn()">Save &amp; Adapt Next Session · บันทึกผล</button>
     </div>
   </div>
 
@@ -1696,7 +1815,7 @@
           <ol id="coachStepsList" class="coach-steps"></ol>
           <div id="coachTipBox" class="coach-tip"></div>
           <div class="row-gap" style="margin-top:14px;">
-            <button class="btn-outline" onclick="launchAiFromCoach()">🎥 AI Rep Counter</button>
+            <button id="coachAiBtn" class="btn-outline" onclick="launchAiFromCoach()">🎥 AI Rep Counter</button>
             <button class="btn-primary" onclick="closeCoachModal()">Got It! Let's Move 💪</button>
           </div>
         </div>
@@ -1758,6 +1877,7 @@
 
         <div class="thai">
           <div class="cam-privacy-pill">🔒 100% On-Device AI · วิดีโอไม่ถูกอัปโหลด</div>
+          <div id="aiCamAngleBadge" class="cam-angle-pill">📐 Stand side-on to camera · ยืนหันข้างให้กล้อง</div>
           <div class="cam-rep-card">
             <div id="aiSetBadge" style="font-size:12px; font-weight:700; opacity:0.9; margin-bottom:4px;">SET 1 OF 3</div>
             <div id="aiRepCounter" class="cam-rep-big">0 / 10</div>
@@ -1858,12 +1978,100 @@
       },
       {
         title: "4. ทดสอบการใช้งานจริง (Test Handoff)",
-        desc: "ลองเริ่มและจบการออกกำลังกายสั้นๆ 1 นาทีบน Apple Watch Ultra 2 ระบบจะคัดลอกสรุปให้อัตโนมัติ แค่วางในช่องด้านล่างนี้ได้เลย!"
+        desc: "ลองเริ่มและจบการออกกำลังกายสั้นๆ 1 นาทีบน Apple Watch ระบบจะคัดลอกสรุปให้อัตโนมัติ แค่วางในช่องด้านล่างนี้ได้เลย!"
       }
     ];
 
     const STORAGE_KEY = "evolvefit_state_v3";
     const LOCAL_PHOTO_KEY = "evolvefit_local_photo_v1";
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getExerciseUnit(treeKey, tierIdx) {
+      const g = EXERCISE_GUIDES[`${treeKey}_${tierIdx}`];
+      if (g && g.unit) return g.unit;
+      return treeKey === "core" ? "sec" : "reps";
+    }
+
+    function getWeeklySessionsCount(historyArr = state.history) {
+      if (!Array.isArray(historyArr) || !historyArr.length) return 0;
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+      const cutoffStr = getLocalDateStr(cutoff);
+      const uniqueDays = new Set();
+      historyArr.forEach(h => {
+        const dStr = h.localDate || (h.createdAt ? getLocalDateStr(new Date(h.createdAt)) : null);
+        if (dStr && dStr >= cutoffStr) uniqueDays.add(dStr);
+      });
+      return uniqueDays.size;
+    }
+
+    function formatHistoryDate(h) {
+      if (h && h.createdAt) {
+        const d = new Date(h.createdAt);
+        if (!isNaN(d.getTime())) {
+          const today = getLocalDateStr(new Date());
+          const dStr = h.localDate || getLocalDateStr(d);
+          if (dStr === today) return formatCheerTime(h.createdAt);
+          return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        }
+      }
+      return (h && h.date) ? h.date : "";
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildSyncableAppState() {
+      return {
+        v: 2,
+        displayName: state.displayName,
+        langMode: state.langMode,
+        focus: state.focus,
+        directionId: state.directionId,
+        streak: getWeeklySessionsCount(),
+        totalSessions: state.totalSessions,
+        xp: state.xp,
+        demosWatched: (state.demosWatched || []).slice(0, 40),
+        easyStreak: state.easyStreak || 0,
+        hardStreak: state.hardStreak || 0,
+        strongCount: state.strongCount || 0,
+        tiers: state.tiers,
+        reps: state.reps,
+        setsCount: state.setsCount,
+        todaySets: state.todaySets,
+        customExercises: (state.customExercises || []).slice(0, 20),
+        customSets: state.customSets || {},
+        watchChecklist: state.watchChecklist || [false, false, false, false],
+        shareEnabled: !!state.shareEnabled,
+        privacy: state.privacy,
+        history: (state.history || []).slice(0, 15).map(h => ({
+          createdAt: h.createdAt || "",
+          localDate: h.localDate || "",
+          date: h.date || "",
+          summary: h.summary || "Adaptive Session",
+          effort: h.effort || "",
+          bodyFeel: h.bodyFeel || "",
+          adjustment: h.adjustment || ""
+        }))
+      };
+    }
 
     function generateId() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1885,11 +2093,13 @@
         langMode: "both", // "both" | "th" | "en"
         focus: "Beginner Foundations",
         directionId: "steady",
-        streak: 1,
+        streak: 0,
         totalSessions: 0,
-        xp: 20,
+        xp: 0,
         demosWatched: [],
+        xpAwardedSets: {},
         easyStreak: 0,
+        hardStreak: 0,
         strongCount: 0,
         tiers: { push: 0, pull: 0, squat: 0, core: 0 },
         reps: { push: 8, pull: 10, squat: 10, core: 8 },
@@ -1903,13 +2113,10 @@
         customExercises: [],
         customSets: {},
         watchChecklist: [false, false, false, false],
-        shareEnabled: true,
+        shareEnabled: false,
         privacy: { streak: true, tiers: true, focus: true, history: true },
         history: [],
-        cheers: [
-          { id: "c1", sender: "Friend", message: "So proud of you for starting! Keep shining 🌿✨", time: "Welcome note", thanked: false, unread: true },
-          { id: "c2", sender: "Coach", message: "สู้ๆ นะ! แตะ 🎬 เพื่อดูท่าตัวอย่างได้เลย 💪✌️", time: "Tip", thanked: false, unread: false }
-        ]
+        cheers: []
       };
     }
 
@@ -1919,8 +2126,10 @@
     let pendingWatchSummary = "";
     let selectedDirection = state.directionId || "steady";
     let currentTab = "today";
-    let ownerCheerChannel = null;
-    let supporterCheerChannel = null;
+    let ownerPollTimer = null;
+    let supporterPollTimer = null;
+    let displayNameSyncTimer = null;
+    let isSubmittingCheckIn = false;
     let activeSupporterShareId = null;
     let activeSupporterIsPreview = false;
     let supporterCheers = [];
@@ -1941,12 +2150,32 @@
           if (!Array.isArray(parsed.demosWatched)) parsed.demosWatched = [];
           if (!Array.isArray(parsed.customExercises)) parsed.customExercises = [];
           if (!parsed.customSets || typeof parsed.customSets !== "object") parsed.customSets = {};
-          if (typeof parsed.xp !== "number") parsed.xp = 20;
+          if (!parsed.xpAwardedSets || typeof parsed.xpAwardedSets !== "object") parsed.xpAwardedSets = {};
+          if (typeof parsed.xp !== "number") parsed.xp = 0;
+          if (typeof parsed.hardStreak !== "number") parsed.hardStreak = 0;
           if (!parsed.langMode) parsed.langMode = "both";
+          // Remove old sample cheers if present from earlier version
+          if (Array.isArray(parsed.cheers)) {
+            parsed.cheers = parsed.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
+          } else {
+            parsed.cheers = [];
+          }
+          parsed.streak = getWeeklySessionsCount(parsed.history || []);
           return parsed;
         }
       } catch (e) {}
       return getDefaultState();
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        console.warn("Local storage save failed:", e);
+        showToast("Storage full on this device — try resetting your local photo.");
+        return false;
+      }
     }
 
     function setSyncIndicator(synced, live = false) {
@@ -1959,31 +2188,43 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalState();
       syncProfileToSupabase();
     }
 
     async function syncProfileToSupabase() {
       if (!supabaseClient) return false;
       try {
+        const weeklyCount = getWeeklySessionsCount();
+        state.streak = weeklyCount;
+        const safePublicHistory = (state.history || []).slice(0, 10).map(h => ({
+          createdAt: h.createdAt || "",
+          localDate: h.localDate || "",
+          date: h.date || "",
+          summary: h.sharedSummary || h.summary || "Adaptive Session",
+          effort: h.effort || "",
+          bodyFeel: h.bodyFeel || "",
+          adjustment: h.adjustment || ""
+        }));
         const { error } = await supabaseClient.rpc("upsert_evolvefit_profile", {
           p_id: state.profileId,
           p_edit_token: state.editToken,
-          p_display_name: state.displayName,
+          p_display_name: state.displayName.trim() || "Athlete",
           p_focus: state.focus,
-          p_streak: state.streak,
+          p_streak: weeklyCount,
           p_total_sessions: state.totalSessions,
           p_tiers: state.tiers,
-          p_recent_history: (state.history || []).slice(0, 10),
-          p_share_enabled: state.shareEnabled,
-          p_privacy: state.privacy
+          p_recent_history: safePublicHistory,
+          p_share_enabled: !!state.shareEnabled,
+          p_privacy: state.privacy,
+          p_app_state: buildSyncableAppState()
         });
         if (error) {
           console.warn("Supabase profile sync error:", error.message);
           setSyncIndicator(false);
           return false;
         }
-        setSyncIndicator(true, !!ownerCheerChannel);
+        setSyncIndicator(true, !!ownerPollTimer);
         return true;
       } catch (e) {
         console.warn("Supabase profile sync skipped:", e);
@@ -1992,103 +2233,69 @@
       }
     }
 
-    async function fetchSupabaseCheers() {
+    async function fetchSupabaseCheers(notifyNew = false) {
       if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_cheers", {
           p_profile_id: state.profileId,
           p_edit_token: state.editToken
         });
-        if (!error && Array.isArray(data) && data.length) {
+        if (!error && Array.isArray(data)) {
+          const prevIds = new Set(state.cheers.map(c => c.id));
           const prevRead = new Set(state.cheers.filter(c => !c.unread).map(c => c.id));
+          const incomingNew = data.filter(c => !prevIds.has(c.id));
           state.cheers = data.map(c => ({
             id: c.id,
             sender: c.sender_name,
             message: c.message,
+            createdAt: c.created_at,
             time: formatCheerTime(c.created_at),
             thanked: !!c.thanked,
-            unread: !c.thanked && !prevRead.has(c.id)
+            unread: currentTab !== "share" && !c.thanked && !prevRead.has(c.id)
           }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveLocalState();
           renderShareTab();
           updateUnreadBadge();
+          if (notifyNew && incomingNew.length) {
+            showToast(`💌 New cheer from ${incomingNew[0].sender_name}!`);
+          }
         }
       } catch (e) {}
     }
 
+    // Must-Fix #2: Poll owner cheers strictly via token-verified RPC (no direct public table reads)
     function subscribeOwnerCheers() {
-      if (!supabaseClient) return;
-      if (ownerCheerChannel) {
-        supabaseClient.removeChannel(ownerCheerChannel);
-        ownerCheerChannel = null;
+      if (ownerPollTimer) {
+        clearInterval(ownerPollTimer);
+        ownerPollTimer = null;
       }
-      ownerCheerChannel = supabaseClient
-        .channel("ef-owner-" + state.profileId)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "evolvefit_cheers", filter: `profile_id=eq.${state.profileId}` },
-          payload => {
-            if (payload.eventType === "INSERT" && payload.new) {
-              const row = payload.new;
-              if (!state.cheers.some(c => c.id === row.id)) {
-                // Replace sample demo cheers once real live cheers arrive
-                state.cheers = state.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
-                state.cheers.unshift({
-                  id: row.id,
-                  sender: row.sender_name,
-                  message: row.message,
-                  time: formatCheerTime(row.created_at),
-                  thanked: !!row.thanked,
-                  unread: currentTab !== "share"
-                });
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                renderShareTab();
-                updateUnreadBadge();
-                showToast(`💌 New cheer from ${row.sender_name}!`);
-              }
-            } else if (payload.eventType === "UPDATE" && payload.new) {
-              const existing = state.cheers.find(c => c.id === payload.new.id);
-              if (existing) {
-                existing.thanked = !!payload.new.thanked;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                renderShareTab();
-              }
-            }
-          }
-        )
-        .subscribe(status => {
-          if (status === "SUBSCRIBED" && cloudSynced) setSyncIndicator(true, true);
-        });
+      if (!supabaseClient) return;
+      ownerPollTimer = setInterval(() => {
+        if (!document.hidden && !activeSupporterShareId) {
+          fetchSupabaseCheers(true);
+        }
+      }, 20000);
+      if (cloudSynced) setSyncIndicator(true, true);
     }
 
     function subscribeSupporterCheers(shareId) {
-      if (!supabaseClient || !shareId) return;
-      if (supporterCheerChannel) {
-        supabaseClient.removeChannel(supporterCheerChannel);
-        supporterCheerChannel = null;
+      if (supporterPollTimer) {
+        clearInterval(supporterPollTimer);
+        supporterPollTimer = null;
       }
-      supporterCheerChannel = supabaseClient
-        .channel("ef-supporter-" + shareId)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "evolvefit_cheers", filter: `profile_id=eq.${shareId}` },
-          payload => {
-            if (payload.eventType === "INSERT" && payload.new) {
-              const row = payload.new;
-              if (!supporterCheers.some(c => c.id === row.id)) {
-                supporterCheers.unshift(row);
-                renderSupporterCheerFeed();
-              }
-            } else if (payload.eventType === "UPDATE" && payload.new) {
-              const idx = supporterCheers.findIndex(c => c.id === payload.new.id);
-              if (idx >= 0) {
-                supporterCheers[idx] = { ...supporterCheers[idx], thanked: !!payload.new.thanked };
-                renderSupporterCheerFeed();
-              }
-            }
+      if (!supabaseClient || !shareId) return;
+      supporterPollTimer = setInterval(async () => {
+        if (document.hidden || activeSupporterShareId !== shareId) return;
+        try {
+          const { data, error } = await supabaseClient.rpc("get_evolvefit_shared_profile", {
+            p_share_id: shareId
+          });
+          if (!error && data && data.available && Array.isArray(data.cheers)) {
+            supporterCheers = data.cheers;
+            renderSupporterCheerFeed();
           }
-        )
-        .subscribe();
+        } catch (e) {}
+      }, 20000);
     }
 
     // =========================================================
@@ -2274,6 +2481,8 @@
         : mode === "th"
         ? `💡 <strong>เคล็ดลับมือใหม่:</strong> ${escapeHtml(g.tipTh)}`
         : `💡 <strong>Tip:</strong> ${escapeHtml(g.tipEn)}<div style="margin-top:4px; opacity:0.9;">${escapeHtml(g.tipTh)}</div>`;
+      const aiBtn = document.getElementById("coachAiBtn");
+      if (aiBtn) aiBtn.classList.toggle("hidden", g.aiSupported === false);
       updateCoachPhaseUI(exKey, 0);
     }
 
@@ -2479,10 +2688,14 @@
       const wasDone = state.customSets[exKey][idx];
       state.customSets[exKey][idx] = !wasDone;
       if (!wasDone) {
-        addXp(10);
+        const xpKey = `custom_${exKey}_${idx}`;
+        if (!state.xpAwardedSets[xpKey]) {
+          state.xpAwardedSets[xpKey] = true;
+          addXp(10);
+        }
         if (state.customSets[exKey].every(Boolean)) {
           launchConfetti();
-          showToast("🎉 Bonus exercise complete! เก่งมากเลย! (+10 XP)");
+          showToast("🎉 Bonus exercise complete! เก่งมากเลย!");
         } else {
           startRestTimer(45);
         }
@@ -2499,7 +2712,11 @@
       const exKey = activeCoachKey;
       closeCoachModal();
       const g = EXERCISE_GUIDES[exKey];
-      if (g && g.bonus) {
+      if (!g || g.aiSupported === false) {
+        showToast("Use the Set buttons for this exercise — AI Camera works best on standing/mat moves!");
+        return;
+      }
+      if (g.bonus) {
         openAiCameraModal(exKey, exKey, true);
       } else {
         const treeKey = exKey.split("_")[0];
@@ -2509,14 +2726,18 @@
 
     function openAiCameraModal(trackId, exKey, isBonus = false) {
       const g = EXERCISE_GUIDES[exKey];
-      if (!g) return;
+      if (!g || g.aiSupported === false) {
+        showToast("AI Camera tracking is hidden for this move — tap Set 1–3 manually!");
+        return;
+      }
+      CameraCoach.stop();
       const setsArr = isBonus
         ? (state.customSets[exKey] || Array(g.defaultSets || 3).fill(false))
         : (state.todaySets[trackId] || Array(state.setsCount).fill(false));
       let nextSetIdx = setsArr.findIndex(v => !v);
       if (nextSetIdx < 0) nextSetIdx = setsArr.length - 1;
       const target = isBonus ? (g.defaultReps || 10) : (state.reps[trackId] || 10);
-      const unit = isBonus ? (g.unit || "reps") : (trackId === "core" ? "sec" : "reps");
+      const unit = isBonus ? (g.unit || "reps") : getExerciseUnit(trackId, state.tiers[trackId] || 0);
 
       activeAiSession = {
         trackId,
@@ -2531,9 +2752,17 @@
       const mode = state.langMode || "both";
       document.getElementById("aiCamTitle").textContent = mode === "th" ? g.nameTh : g.nameEn;
       document.getElementById("aiCamSubtitle").textContent = mode === "both" ? `${g.nameTh} · AI Live Counter` : "On-Device AI Rep & Set Counter";
+      const angleEl = document.getElementById("aiCamAngleBadge");
+      if (angleEl) {
+        const angEn = g.cameraAngleEn || "Step back so your full body fits in view";
+        const angTh = g.cameraAngleTh || "ถอยห่างเล็กน้อยให้เห็นเต็มตัว";
+        angleEl.textContent = mode === "en" ? `📐 ${angEn}` : mode === "th" ? `📐 ${angTh}` : `📐 ${angEn} · ${angTh}`;
+      }
       document.getElementById("aiCamPlaceholder").classList.remove("hidden");
       document.getElementById("aiNextSetWrap").classList.add("hidden");
       document.getElementById("aiCamStatusMsg").textContent = "";
+      const startBtn = document.getElementById("aiStartCamBtn");
+      if (startBtn) startBtn.disabled = false;
       document.getElementById("aiSoundBtn").textContent = CameraCoach.isSoundOn() ? "🔊 Sound On" : "🔇 Muted";
       updateAiCameraUI({
         count: 0,
@@ -2548,7 +2777,9 @@
 
     function updateAiCameraUI(data) {
       if (!activeAiSession) return;
-      document.getElementById("aiSetBadge").textContent = `SET ${activeAiSession.setIdx + 1} OF ${activeAiSession.totalSets}`;
+      document.getElementById("aiSetBadge").textContent = data.demoMode
+        ? "🎯 PRACTICE DEMO (NOT SAVED)"
+        : `SET ${activeAiSession.setIdx + 1} OF ${activeAiSession.totalSets}`;
       document.getElementById("aiRepCounter").textContent = `${data.count} / ${data.target}`;
       document.getElementById("aiUnitLabel").textContent = data.unit === "sec" ? "seconds held · วินาที" : "reps · ครั้ง";
       const pct = Math.min(100, Math.round((data.count / Math.max(1, data.target)) * 100));
@@ -2571,25 +2802,24 @@
     }
 
     function handleAiSetComplete() {
-      if (!activeAiSession) return;
+      if (!activeAiSession || CameraCoach.isDemo()) return;
       const { trackId, exKey, isBonus, setIdx, totalSets } = activeAiSession;
+      const xpKey = isBonus ? `custom_${exKey}_${setIdx}` : `core_${trackId}_${setIdx}`;
       if (isBonus) {
         if (!state.customSets[exKey]) state.customSets[exKey] = Array(totalSets).fill(false);
-        if (!state.customSets[exKey][setIdx]) {
-          state.customSets[exKey][setIdx] = true;
-          addXp(10);
-        }
+        state.customSets[exKey][setIdx] = true;
       } else {
-        if (!state.todaySets[trackId][setIdx]) {
-          state.todaySets[trackId][setIdx] = true;
-          addXp(10);
-        }
+        state.todaySets[trackId][setIdx] = true;
+      }
+      if (!state.xpAwardedSets[xpKey]) {
+        state.xpAwardedSets[xpKey] = true;
+        addXp(10);
       }
       saveState();
       renderTodayTab();
       launchConfetti();
       startRestTimer(45);
-      showToast(`🎉 Set ${setIdx + 1} auto-completed by AI! (+10 XP)`);
+      showToast(`🎉 Set ${setIdx + 1} auto-completed by AI!`);
 
       const nextWrap = document.getElementById("aiNextSetWrap");
       if (setIdx + 1 < totalSets) {
@@ -2600,8 +2830,18 @@
       }
     }
 
+    function handleAiDemoComplete() {
+      // Must-Fix #7: Demo mode NEVER ticks a real set or awards XP
+      document.getElementById("aiCamStatusMsg").textContent = "🎯 Practice demo complete! No real set was recorded. Tap Start Camera when ready.";
+      document.getElementById("aiNextSetWrap").classList.remove("hidden");
+      showToast("🎯 Practice preview complete (not saved)");
+    }
+
     async function startAiCameraLive() {
-      if (!activeAiSession) return;
+      if (!activeAiSession || CameraCoach.isOpening()) return;
+      CameraCoach.unlockAudio();
+      const startBtn = document.getElementById("aiStartCamBtn");
+      if (startBtn) startBtn.disabled = true;
       const statusEl = document.getElementById("aiCamStatusMsg");
       document.getElementById("aiNextSetWrap").classList.add("hidden");
       try {
@@ -2614,31 +2854,37 @@
           onUpdate: updateAiCameraUI,
           onSetComplete: handleAiSetComplete
         }, msg => { if (statusEl) statusEl.textContent = msg; });
-        if (statusEl) statusEl.textContent = "🟢 Live AI pose tracking active (on-device)";
+        if (activeAiSession && CameraCoach.isRunning() && statusEl) {
+          statusEl.textContent = "🟢 Live AI pose tracking active (on-device)";
+        }
       } catch (err) {
         if (statusEl) {
-          statusEl.textContent = "Camera unavailable or blocked — tap '🎯 Test Demo' or '+1 Rep' to try it out!";
+          statusEl.textContent = "Camera unavailable or AI model failed — tap '🎯 Test Demo' or '+1 Rep' instead.";
         }
-        showToast("Camera not available — try Test Demo!");
+        showToast("Camera could not start — try Test Demo or +1 Rep.");
+      } finally {
+        if (startBtn) startBtn.disabled = false;
       }
     }
 
     function startAiCameraDemo() {
       if (!activeAiSession) return;
+      CameraCoach.unlockAudio();
       document.getElementById("aiNextSetWrap").classList.add("hidden");
-      document.getElementById("aiCamStatusMsg").textContent = "🎯 Running live AI tracking preview (auto-counts & completes Set)";
+      document.getElementById("aiCamStatusMsg").textContent = "🎯 Practice preview running (counts to 5; does not save real sets)";
       CameraCoach.startDemo({
         exKey: activeAiSession.exKey,
-        target: Math.min(activeAiSession.target, 5), // Quick 5-rep demo so user sees auto set completion fast!
+        target: Math.min(activeAiSession.target, 5),
         unit: activeAiSession.unit,
         setNumber: activeAiSession.setIdx + 1,
         totalSets: activeAiSession.totalSets,
         onUpdate: updateAiCameraUI,
-        onSetComplete: handleAiSetComplete
+        onSetComplete: handleAiDemoComplete
       });
     }
 
     async function flipAiCamera() {
+      if (!activeAiSession) return;
       const statusEl = document.getElementById("aiCamStatusMsg");
       try {
         await CameraCoach.flipCamera(msg => { if (statusEl) statusEl.textContent = msg; });
@@ -2654,7 +2900,8 @@
 
     function manualAiRep() {
       if (!activeAiSession) return;
-      if (!CameraCoach.isRunning()) {
+      CameraCoach.unlockAudio();
+      if (CameraCoach.isDemo() || !CameraCoach.isRunning()) {
         CameraCoach.initManual({
           exKey: activeAiSession.exKey,
           target: activeAiSession.target,
@@ -2670,9 +2917,13 @@
 
     function advanceAiNextSet() {
       if (!activeAiSession) return;
+      document.getElementById("aiNextSetWrap").classList.add("hidden");
+      if (CameraCoach.isDemo()) {
+        CameraCoach.resetCounter(1);
+        return;
+      }
       if (activeAiSession.setIdx + 1 < activeAiSession.totalSets) {
         activeAiSession.setIdx += 1;
-        document.getElementById("aiNextSetWrap").classList.add("hidden");
         CameraCoach.resetCounter(activeAiSession.setIdx + 1);
       }
     }
@@ -2681,6 +2932,19 @@
       CameraCoach.stop();
       activeAiSession = null;
       closeModal("aiCameraModal");
+    }
+
+    function adjustTier(treeKey, delta) {
+      const next = Math.max(0, Math.min(3, (state.tiers[treeKey] || 0) + delta));
+      if (next === state.tiers[treeKey]) return;
+      state.tiers[treeKey] = next;
+      const unit = getExerciseUnit(treeKey, next);
+      state.reps[treeKey] = unit === "sec" ? 15 : 8;
+      saveState();
+      renderTodayTab();
+      renderProgressTab();
+      const g = EXERCISE_GUIDES[`${treeKey}_${next}`];
+      showToast(`${delta < 0 ? "Stepped down" : "Stepped up"} to ${g ? g.nameEn : "Tier " + (next + 1)}`);
     }
 
     // =========================================================
@@ -2692,11 +2956,17 @@
       const langBtn = document.getElementById("langToggleBtn");
       if (langBtn) langBtn.textContent = { both: "EN + ไทย", th: "ไทย", en: "EN" }[mode];
 
+      const nameShown = state.displayName.trim() || "Athlete";
+      const weeklyCount = getWeeklySessionsCount();
+      state.streak = weeklyCount;
+
       document.getElementById("heroFocusBadge").textContent = "Focus: " + state.focus;
       document.getElementById("heroGreeting").textContent = mode === "th"
-        ? `สวัสดี ${state.displayName} พร้อมขยับตัวหรือยัง? 🌿`
-        : `Hi ${state.displayName}, ready to evolve? 🌿`;
-      document.getElementById("statStreak").textContent = state.streak;
+        ? `สวัสดี ${nameShown} พร้อมขยับตัวหรือยัง? 🌿`
+        : `Hi ${nameShown}, ready to evolve? 🌿`;
+      document.getElementById("statStreak").textContent = `${weeklyCount}/3`;
+      const weekLbl = document.getElementById("statWeekLbl");
+      if (weekLbl) weekLbl.textContent = mode === "th" ? "สัปดาห์นี้" : "This Week";
       document.getElementById("statSessions").textContent = state.totalSessions;
 
       const lvl = getLevelInfo(state.xp || 0);
@@ -2711,9 +2981,10 @@
 
       Object.keys(SKILL_TREES).forEach(key => {
         const tree = SKILL_TREES[key];
-        const tierIdx = Math.min(state.tiers[key], 3);
+        const tierIdx = Math.max(0, Math.min(Number(state.tiers[key]) || 0, 3));
         const exKey = `${key}_${tierIdx}`;
         const guide = EXERCISE_GUIDES[exKey];
+        const unit = getExerciseUnit(key, tierIdx);
         const reps = state.reps[key];
         const sets = state.todaySets[key] || Array(state.setsCount).fill(false);
 
@@ -2727,6 +2998,9 @@
         const thumbHtml = guide.thumb
           ? `<img src="${guide.thumb}" alt="${escapeHtml(guide.nameEn)} animated demo" loading="lazy" /><span class="ex-thumb-play">▶ Demo</span>`
           : `<div class="ex-thumb-fallback">🎬<span style="font-size:10px; margin-top:2px;">Watch</span></div>`;
+        const aiBtnHtml = guide.aiSupported !== false
+          ? `<button class="ai-count-btn" onclick="openAiCameraModal('${key}', '${exKey}', false)">🎥 AI Count</button>`
+          : "";
 
         const card = document.createElement("div");
         card.className = "ex-card" + (completedCount === sets.length ? " completed" : "");
@@ -2737,14 +3011,20 @@
                 ${thumbHtml}
               </button>
               <div class="ex-info">
-                <div class="ex-pattern">${tree.label} · Tier ${tierIdx + 1}/4</div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <div class="ex-pattern">${tree.label} · Tier ${tierIdx + 1}/4</div>
+                  <div class="tier-step-btns">
+                    ${tierIdx > 0 ? `<button class="tier-step-btn" onclick="adjustTier('${key}', -1)" title="Easier tier">↓ Easier</button>` : ""}
+                    ${tierIdx < 3 ? `<button class="tier-step-btn" onclick="adjustTier('${key}', 1)" title="Harder tier">↑ Harder</button>` : ""}
+                  </div>
+                </div>
                 <div class="ex-name thai">${escapeHtml(titlePrimary)}</div>
                 ${titleSub ? `<div class="ex-name-th thai">${escapeHtml(titleSub)}</div>` : ""}
                 <div class="ex-tag thai">${escapeHtml(tagLine)}</div>
                 <div class="ex-meta-row">
-                  <span class="ex-target">${sets.length} × ${reps} ${key === 'core' ? 'sec' : 'reps'}</span>
+                  <span class="ex-target">${sets.length} × ${reps} ${unit}</span>
                   <button class="demo-btn" onclick="openCoachModal('${exKey}')">🎬 Form</button>
-                  <button class="ai-count-btn" onclick="openAiCameraModal('${key}', '${exKey}', false)">🎥 AI Count</button>
+                  ${aiBtnHtml}
                 </div>
               </div>
             </div>
@@ -2772,6 +3052,9 @@
         const titlePrimary = mode === "th" ? guide.nameTh : guide.nameEn;
         const titleSub = mode === "both" ? guide.nameTh : "";
         const tagLine = mode === "th" ? guide.tagTh : guide.tagEn;
+        const aiBtnHtml = guide.aiSupported !== false
+          ? `<button class="ai-count-btn" onclick="openAiCameraModal('${exKey}', '${exKey}', true)">🎥 AI Count</button>`
+          : "";
 
         const card = document.createElement("div");
         card.className = "ex-card" + (completedCount === sets.length ? " completed" : "");
@@ -2792,7 +3075,7 @@
                 <div class="ex-meta-row">
                   <span class="ex-target">${sets.length} × ${guide.defaultReps} ${guide.unit}</span>
                   <button class="demo-btn" onclick="openCoachModal('${exKey}')">🎬 Form</button>
-                  <button class="ai-count-btn" onclick="openAiCameraModal('${exKey}', '${exKey}', true)">🎥 AI Count</button>
+                  ${aiBtnHtml}
                 </div>
               </div>
             </div>
@@ -2808,7 +3091,6 @@
         list.appendChild(card);
       });
 
-      // Add-More Card Button at the bottom of Today's Moves
       const addBtn = document.createElement("button");
       addBtn.className = "add-ex-card-btn thai";
       addBtn.onclick = openAddExerciseModal;
@@ -2822,11 +3104,15 @@
       const wasDone = state.todaySets[key][idx];
       state.todaySets[key][idx] = !wasDone;
       if (!wasDone) {
-        addXp(10);
+        const xpKey = `core_${key}_${idx}`;
+        if (!state.xpAwardedSets[xpKey]) {
+          state.xpAwardedSets[xpKey] = true;
+          addXp(10);
+        }
         const allThisDone = state.todaySets[key].every(Boolean);
         if (allThisDone) {
           launchConfetti();
-          showToast("🎉 Exercise complete! เก่งมากเลย! (+10 XP)");
+          showToast("🎉 Exercise complete! เก่งมากเลย!");
         } else {
           startRestTimer(45);
         }
@@ -2835,27 +3121,32 @@
       renderTodayTab();
     }
 
-    function quickCompleteDemo() {
-      Object.keys(state.todaySets).forEach(k => {
-        state.todaySets[k] = state.todaySets[k].map(() => true);
+    function countCompletedSetsToday() {
+      let n = 0;
+      Object.values(state.todaySets || {}).forEach(arr => {
+        if (Array.isArray(arr)) n += arr.filter(Boolean).length;
       });
-      Object.keys(state.customSets || {}).forEach(k => {
-        state.customSets[k] = state.customSets[k].map(() => true);
+      Object.values(state.customSets || {}).forEach(arr => {
+        if (Array.isArray(arr)) n += arr.filter(Boolean).length;
       });
-      addXp(30);
-      saveState();
-      renderTodayTab();
-      launchConfetti();
-      showToast("🎉 All sets done! Tap Finish Workout to check in.");
+      return n;
     }
 
     // =========================================================
-    // CHECK-IN & AUTO-PROGRESSION
+    // CHECK-IN & SAFE BEGINNER AUTO-PROGRESSION
     // =========================================================
     function openCheckInModal(watchSummary = "") {
+      // Must-Fix #4: require at least 1 completed set (unless importing an Apple Watch workout)
+      if (!watchSummary && countCompletedSetsToday() === 0) {
+        showToast("Complete at least 1 set first! · ทำอย่างน้อย 1 เซตก่อนบันทึกนะ 🌿");
+        return;
+      }
       pendingWatchSummary = watchSummary;
       selectedEffort = "right";
       selectedFeel = "strong";
+      isSubmittingCheckIn = false;
+      const saveBtn = document.getElementById("saveCheckInBtn");
+      if (saveBtn) saveBtn.disabled = false;
       updateModalSelections();
       document.getElementById("checkInModal").classList.add("open");
     }
@@ -2875,16 +3166,31 @@
     }
 
     function computeAdjustmentPreview() {
+      if (selectedFeel === "hurt") {
+        return "Pain-Safe Step-Back · พักและลดระดับ: Reduce reps (-2) and step down any tough tier so you recover comfortably.";
+      }
       if (selectedEffort === "hard" || selectedFeel === "tired") {
-        return "Recovery Smart Step-Back: -2 reps next session so you stay energized and avoid burnout.";
+        const willStepDown = (state.hardStreak || 0) >= 1 && Object.keys(state.reps).some(k => {
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          return state.tiers[k] > 0 && state.reps[k] <= (unit === "sec" ? 15 : 6);
+        });
+        return willStepDown
+          ? "Recovery Step-Down · ลดระดับท่า: Step back one tier on heavy moves and lower reps so training stays comfortable."
+          : "Gentle Step-Back · ผ่อนแรงลงเล็กน้อย: -2 reps next session so you stay energized.";
       }
       if (selectedEffort === "easy") {
-        return "Level Up: +2 reps across movements, and Push/Squat will advance to the next Skill Tree tier!";
+        const canLevelUp = (state.easyStreak || 0) >= 1 && Object.keys(state.reps).some(k => {
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          return state.tiers[k] < 3 && state.reps[k] >= (unit === "sec" ? 40 : 15);
+        });
+        return canLevelUp
+          ? "Earned Tier Upgrade · อัปเลเวลท่า: Moves at the top of their rep range advance 1 tier (and reset to starter reps)!"
+          : "Steady Build · เพิ่มจำนวนครั้ง: +2 reps next session (up to max cap) before unlocking the next tier.";
       }
       if (selectedFeel === "sore") {
-        return "Gentle Progression: Keep current tier and add +1 rep with extra mobility focus.";
+        return "Stay Steady · คงระดับเดิม: Keep your current tier and reps while your muscles recover.";
       }
-      return "Steady Evolution: +1 to +2 reps next session toward your next Skill Tree upgrade.";
+      return "Gentle Progression · พัฒนาทีละนิด: +1 rep next session (within safe beginner cap). Aim for 2–3 sessions per week!";
     }
 
     function updateModalSelections() {
@@ -2894,50 +3200,120 @@
       document.querySelectorAll("[data-feel]").forEach(b => {
         b.classList.toggle("selected", b.dataset.feel === selectedFeel);
       });
-      document.getElementById("nextSessionPreview").textContent = "Next Session Preview: " + computeAdjustmentPreview();
+      const painBox = document.getElementById("painSafetyBox");
+      if (painBox) painBox.classList.toggle("hidden", selectedFeel !== "hurt");
+      document.getElementById("nextSessionPreview").textContent = "Next Session · ครั้งต่อไป: " + computeAdjustmentPreview();
     }
 
     async function submitCheckIn() {
+      // Must-Fix #5: block double/triple submission immediately on first tap
+      if (isSubmittingCheckIn) return;
+      if (!pendingWatchSummary && countCompletedSetsToday() === 0) {
+        showToast("Complete at least 1 set first! · ทำอย่างน้อย 1 เซตก่อนบันทึกนะ 🌿");
+        return;
+      }
+      isSubmittingCheckIn = true;
+      const saveBtn = document.getElementById("saveCheckInBtn");
+      if (saveBtn) saveBtn.disabled = true;
+
       const adj = computeAdjustmentPreview();
       state.totalSessions += 1;
-      state.streak += 1;
 
-      if (selectedEffort === "hard" || selectedFeel === "tired") {
-        Object.keys(state.reps).forEach(k => state.reps[k] = Math.max(6, state.reps[k] - 2));
+      // Must-Fix #4: Raise reps OR tier (never both), cap reps, step tier down on repeated hard/hurt
+      const MIN_REP = 6, MAX_REP = 15, MIN_SEC = 10, MAX_SEC = 45;
+      if (selectedFeel === "hurt") {
         state.easyStreak = 0;
-      } else if (selectedEffort === "easy") {
-        state.easyStreak += 1;
-        state.strongCount += 1;
-        Object.keys(state.reps).forEach(k => state.reps[k] += 2);
-        if (state.tiers.push < 3) state.tiers.push += 1;
-        if (state.tiers.squat < 3) state.tiers.squat += 1;
-      } else {
-        state.easyStreak = 0;
-        state.strongCount += 1;
-        Object.keys(state.reps).forEach(k => state.reps[k] += (selectedFeel === "sore" ? 1 : 2));
+        state.hardStreak = (state.hardStreak || 0) + 1;
         Object.keys(state.reps).forEach(k => {
-          if (state.reps[k] >= 18 && state.tiers[k] < 3) {
-            state.tiers[k] += 1;
-            state.reps[k] = 10;
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          if (unit === "sec") {
+            if (state.reps[k] <= MIN_SEC && state.tiers[k] > 0) {
+              state.tiers[k] -= 1;
+              state.reps[k] = getExerciseUnit(k, state.tiers[k]) === "sec" ? 15 : 8;
+            } else {
+              state.reps[k] = Math.max(MIN_SEC, state.reps[k] - 5);
+            }
+          } else {
+            if (state.reps[k] <= MIN_REP && state.tiers[k] > 0) {
+              state.tiers[k] -= 1;
+              state.reps[k] = 8;
+            } else {
+              state.reps[k] = Math.max(MIN_REP, state.reps[k] - 2);
+            }
           }
         });
+      } else if (selectedEffort === "hard" || selectedFeel === "tired") {
+        state.easyStreak = 0;
+        state.hardStreak = (state.hardStreak || 0) + 1;
+        Object.keys(state.reps).forEach(k => {
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          const minVal = unit === "sec" ? MIN_SEC : MIN_REP;
+          const step = unit === "sec" ? 5 : 2;
+          if (state.hardStreak >= 2 && state.reps[k] <= minVal && state.tiers[k] > 0) {
+            state.tiers[k] -= 1;
+            const newUnit = getExerciseUnit(k, state.tiers[k]);
+            state.reps[k] = newUnit === "sec" ? 15 : 8;
+          } else {
+            state.reps[k] = Math.max(minVal, state.reps[k] - step);
+          }
+        });
+      } else if (selectedEffort === "easy") {
+        state.easyStreak = (state.easyStreak || 0) + 1;
+        state.hardStreak = 0;
+        state.strongCount = (state.strongCount || 0) + 1;
+        Object.keys(state.reps).forEach(k => {
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          const maxVal = unit === "sec" ? MAX_SEC : MAX_REP;
+          const topThreshold = unit === "sec" ? 40 : 15;
+          const step = unit === "sec" ? 5 : 2;
+          if (state.easyStreak >= 2 && state.reps[k] >= topThreshold && state.tiers[k] < 3) {
+            // Upgrade tier ONLY — reset reps to beginner starting count for the new tier
+            state.tiers[k] += 1;
+            const newUnit = getExerciseUnit(k, state.tiers[k]);
+            state.reps[k] = newUnit === "sec" ? 15 : 8;
+          } else {
+            state.reps[k] = Math.min(maxVal, state.reps[k] + step);
+          }
+        });
+      } else {
+        state.easyStreak = 0;
+        state.hardStreak = 0;
+        if (selectedFeel === "strong") {
+          state.strongCount = (state.strongCount || 0) + 1;
+          Object.keys(state.reps).forEach(k => {
+            const unit = getExerciseUnit(k, state.tiers[k]);
+            const maxVal = unit === "sec" ? MAX_SEC : MAX_REP;
+            const step = unit === "sec" ? 5 : 1;
+            state.reps[k] = Math.min(maxVal, state.reps[k] + step);
+          });
+        }
       }
 
       const effortLabel = { easy: "Too Easy", right: "Just Right", hard: "Too Hard" }[selectedEffort];
-      const feelLabel = { strong: "Strong", sore: "Mild Sore", tired: "Low Energy" }[selectedFeel];
-      const summary = pendingWatchSummary
+      const feelLabel = { strong: "Strong", sore: "Mild Sore", tired: "Low Energy", hurt: "Something Hurt" }[selectedFeel];
+      const nowIso = new Date().toISOString();
+      const localDate = getLocalDateStr();
+      // Keep raw Apple Watch text (which can include heart rate) private locally; share generic label
+      const localSummary = pendingWatchSummary
         ? "Apple Watch · " + pendingWatchSummary.slice(0, 60)
+        : `Adaptive Session #${state.totalSessions}`;
+      const sharedSummary = pendingWatchSummary
+        ? "Apple Watch Workout"
         : `Adaptive Session #${state.totalSessions}`;
 
       state.history.unshift({
-        date: "Just now",
-        summary,
+        createdAt: nowIso,
+        localDate,
+        date: localDate,
+        summary: localSummary,
+        sharedSummary,
         effort: effortLabel,
         bodyFeel: feelLabel,
         adjustment: adj
       });
+      state.streak = getWeeklySessionsCount();
 
-      // Reset sets for next session
+      // Reset sets & per-session XP guard for next session
       Object.keys(state.todaySets).forEach(k => {
         state.todaySets[k] = Array(state.setsCount).fill(false);
       });
@@ -2945,38 +3321,49 @@
         const g = EXERCISE_GUIDES[k];
         state.customSets[k] = Array((g && g.defaultSets) || 3).fill(false);
       });
+      state.xpAwardedSets = {};
 
-      if (supabaseClient) {
-        try {
-          await syncProfileToSupabase();
-          await supabaseClient.rpc("log_evolvefit_workout", {
-            p_profile_id: state.profileId,
-            p_edit_token: state.editToken,
-            p_summary: summary,
-            p_effort: effortLabel,
-            p_body_feel: feelLabel,
-            p_adjustment: adj,
-            p_exercises: state.tiers
-          });
-        } catch (e) {}
-      }
-
-      saveState();
-      stopRestTimer();
+      // Save locally & close modal immediately before background network sync (Must-Fix #5)
       addXp(50);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalState();
+      stopRestTimer();
       closeModal("checkInModal");
       renderTodayTab();
       renderProgressTab();
       launchConfetti();
-      showToast("🎉 Workout saved! +50 XP · เก่งมาก!");
+      showToast(selectedFeel === "hurt"
+        ? "🩹 Workout logged — rest & take care of yourself!"
+        : "🎉 Workout saved! +50 XP · เก่งมาก!");
 
-      if (state.easyStreak >= 2 || state.strongCount >= 3) {
-        state.easyStreak = 0;
+      const shouldOfferDirection = selectedFeel !== "hurt" && (state.strongCount >= 4);
+      if (shouldOfferDirection) {
         state.strongCount = 0;
-        saveState();
+        saveLocalState();
         setTimeout(() => openDirectionModal(), 450);
       }
+
+      // Sync to Supabase in background
+      if (supabaseClient) {
+        const tiersSnap = { ...state.tiers };
+        const profileSnap = state.profileId;
+        const tokenSnap = state.editToken;
+        (async () => {
+          try {
+            await syncProfileToSupabase();
+            await supabaseClient.rpc("log_evolvefit_workout", {
+              p_profile_id: profileSnap,
+              p_edit_token: tokenSnap,
+              p_summary: sharedSummary,
+              p_effort: effortLabel,
+              p_body_feel: feelLabel,
+              p_adjustment: adj,
+              p_exercises: tiersSnap
+            });
+          } catch (e) {}
+        })();
+      }
+      pendingWatchSummary = "";
+      isSubmittingCheckIn = false;
     }
 
     // =========================================================
@@ -3003,25 +3390,37 @@
       renderDirectionOptions();
     }
 
+    function resizeTodaySetsPreserve(newCount) {
+      Object.keys(SKILL_TREES).forEach(k => {
+        const prev = Array.isArray(state.todaySets[k]) ? state.todaySets[k] : [];
+        state.todaySets[k] = Array.from({ length: newCount }, (_, i) => !!prev[i]);
+      });
+    }
+
     function saveDirection() {
       state.directionId = selectedDirection;
       const dir = DIRECTIONS.find(d => d.id === selectedDirection);
       state.focus = dir.title.replace(/^[^\s]+\s/, "");
 
+      // Safe direction adjustments: never jump all 4 tiers at once and never wipe ticked sets
       if (selectedDirection === "intensity") {
-        Object.keys(state.tiers).forEach(k => { if (state.tiers[k] < 3) state.tiers[k] += 1; });
-        Object.keys(state.reps).forEach(k => state.reps[k] = 8);
+        state.setsCount = 3;
+        resizeTodaySetsPreserve(3);
       } else if (selectedDirection === "endurance") {
         state.setsCount = 4;
-        Object.keys(state.reps).forEach(k => state.reps[k] = Math.max(state.reps[k], 14));
-        Object.keys(state.todaySets).forEach(k => state.todaySets[k] = Array(4).fill(false));
+        Object.keys(state.reps).forEach(k => {
+          const unit = getExerciseUnit(k, state.tiers[k]);
+          state.reps[k] = unit === "sec" ? Math.min(40, Math.max(state.reps[k], 25)) : Math.min(15, Math.max(state.reps[k], 12));
+        });
+        resizeTodaySetsPreserve(4);
       } else if (selectedDirection === "mobility") {
         state.setsCount = 3;
-        state.reps.core = Math.max(state.reps.core, 30);
-        Object.keys(state.todaySets).forEach(k => state.todaySets[k] = Array(3).fill(false));
+        const coreUnit = getExerciseUnit("core", state.tiers.core);
+        if (coreUnit === "sec") state.reps.core = Math.min(40, Math.max(state.reps.core, 25));
+        resizeTodaySetsPreserve(3);
       } else {
         state.setsCount = 3;
-        Object.keys(state.todaySets).forEach(k => state.todaySets[k] = Array(3).fill(false));
+        resizeTodaySetsPreserve(3);
       }
 
       saveState();
@@ -3038,12 +3437,13 @@
       const container = document.getElementById("skillTreesContainer");
       container.innerHTML = Object.keys(SKILL_TREES).map(key => {
         const tree = SKILL_TREES[key];
-        const current = state.tiers[key];
+        const current = Math.max(0, Math.min(Number(state.tiers[key]) || 0, 3));
+        const unit = getExerciseUnit(key, current);
         return `
           <div class="card tree-card">
             <div class="tree-header">
               <strong>${tree.label} Ladder</strong>
-              <span class="btn-chip">${state.setsCount} × ${state.reps[key]} ${key === 'core' ? 'sec' : 'reps'}</span>
+              <span class="btn-chip">${state.setsCount} × ${state.reps[key]} ${unit}</span>
             </div>
             <div class="tree-steps">
               ${tree.tiers.map((name, idx) => `
@@ -3057,11 +3457,11 @@
         `;
       }).join("");
 
-      // Badges & Achievements
+      const weeklyCount = getWeeklySessionsCount();
       const badges = [
         { icon: "🌱", name: "First Step", sub: "1+ session", earned: state.totalSessions >= 1 },
-        { icon: "🎬", name: "Form Explorer", sub: "Watch 2 demos", earned: (state.demosWatched || []).length >= 2 },
-        { icon: "🔥", name: "3-Day Flow", sub: "3+ day streak", earned: state.streak >= 3 },
+        { icon: "🎬", name: "Form Explorer", sub: "Watch 2 guides", earned: (state.demosWatched || []).length >= 2 },
+        { icon: "🔥", name: "Weekly Goal", sub: "2+ this week", earned: weeklyCount >= 2 },
         { icon: "⭐", name: "Level Up", sub: "Reach Tier 2", earned: Object.values(state.tiers).some(t => t >= 1) },
         { icon: "💐", name: "Cheer Star", sub: "Thank a cheer", earned: state.cheers.some(c => c.thanked) },
         { icon: "🏆", name: "XP Master", sub: "150+ XP", earned: (state.xp || 0) >= 150 }
@@ -3086,7 +3486,7 @@
       } else {
         hist.innerHTML = state.history.map(h => `
           <div class="history-item">
-            <div class="history-meta">${escapeHtml(h.date)} · ${escapeHtml(h.effort)} · ${escapeHtml(h.bodyFeel)}</div>
+            <div class="history-meta">${escapeHtml(formatHistoryDate(h))} · ${escapeHtml(h.effort)} · ${escapeHtml(h.bodyFeel)}</div>
             <div class="history-title">${escapeHtml(h.summary)}</div>
             <div class="history-adj">${escapeHtml(h.adjustment)}</div>
           </div>
@@ -3094,40 +3494,123 @@
       }
     }
 
+    // Must-Fix #3: UTF-8 full-state backup code (no local photo) + pull-first restore
     function copyBackupCode() {
-      const code = btoa(JSON.stringify({ id: state.profileId, token: state.editToken }));
-      copyText(code, "Backup code copied! Keep it private.");
+      const payload = {
+        v: 2,
+        id: state.profileId,
+        token: state.editToken,
+        state: buildSyncableAppState()
+      };
+      const code = utf8ToBase64(JSON.stringify(payload));
+      copyText(code, "Private backup code copied! Keep it secret.");
     }
 
     async function restoreBackupCode() {
-      const raw = prompt("Paste your EvolveFit backup code:");
+      const raw = prompt("Paste your private EvolveFit backup code:");
       if (!raw) return;
       try {
-        const parsed = JSON.parse(atob(raw.trim()));
+        const parsed = JSON.parse(base64ToUtf8(raw.trim()));
         if (!parsed.id || !parsed.token || parsed.id.length < 12 || parsed.token.length < 16) {
-          throw new Error("Invalid");
+          throw new Error("Invalid backup code");
         }
-        state.profileId = parsed.id;
-        state.editToken = parsed.token;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        await syncProfileToSupabase();
-        await fetchSupabaseCheers();
+        const newId = parsed.id;
+        const newToken = parsed.token;
+        const embeddedState = parsed.state && typeof parsed.state === "object" ? parsed.state : null;
+
+        // Pull authoritative cloud state FIRST before ever uploading (never overwrite cloud or flip sharing on!)
+        let cloudData = null;
+        let cloudChecked = false;
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_state", {
+              p_profile_id: newId,
+              p_edit_token: newToken
+            });
+            if (!error && data) {
+              cloudChecked = true;
+              if (data.valid) {
+                cloudData = data;
+              } else if (!embeddedState) {
+                showToast("Could not verify this backup code with the server.");
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+
+        const base = getDefaultState();
+        let merged = { ...base, profileId: newId, editToken: newToken };
+
+        if (embeddedState) {
+          merged = { ...merged, ...embeddedState, profileId: newId, editToken: newToken };
+        }
+        if (cloudData && cloudData.valid) {
+          const cloudAppState = (cloudData.app_state && typeof cloudData.app_state === "object") ? cloudData.app_state : {};
+          merged = {
+            ...merged,
+            ...cloudAppState,
+            profileId: newId,
+            editToken: newToken,
+            displayName: cloudData.display_name || cloudAppState.displayName || merged.displayName,
+            focus: cloudData.focus || cloudAppState.focus || merged.focus,
+            totalSessions: typeof cloudData.total_sessions === "number" ? cloudData.total_sessions : merged.totalSessions,
+            tiers: cloudData.tiers || merged.tiers,
+            shareEnabled: typeof cloudData.share_enabled === "boolean" ? cloudData.share_enabled : merged.shareEnabled,
+            privacy: cloudData.privacy || merged.privacy,
+            history: Array.isArray(cloudAppState.history) && cloudAppState.history.length
+              ? cloudAppState.history
+              : (Array.isArray(cloudData.recent_history) ? cloudData.recent_history : merged.history)
+          };
+        }
+
+        merged.streak = getWeeklySessionsCount(merged.history || []);
+        state = merged;
+        saveLocalState();
+
+        // Sync back only if cloud had no saved record yet (e.g., offline-created v2 backup)
+        let syncedOk = !!cloudData;
+        if (!cloudData && supabaseClient) {
+          syncedOk = await syncProfileToSupabase();
+        }
+        await fetchSupabaseCheers(false);
         subscribeOwnerCheers();
         renderAll();
-        showToast("Profile restored and synced!");
+
+        if (syncedOk) {
+          showToast("✅ Profile restored and synced!");
+        } else if (embeddedState) {
+          showToast("✅ Profile restored locally (offline — will sync when online).");
+        } else if (cloudChecked) {
+          showToast("Backup code was rejected by the server.");
+        }
       } catch (e) {
         showToast("Invalid backup code.");
       }
     }
 
-    function resetApp() {
-      if (!confirm("Reset all demo progress and start fresh?")) return;
-      localStorage.removeItem(STORAGE_KEY);
+    async function resetApp() {
+      if (!confirm("Reset your progress and start fresh from Beginner Tier 1?")) return;
+      // Pause sharing on the old cloud profile first so old links don't stay live
+      if (supabaseClient && state.shareEnabled) {
+        try {
+          state.shareEnabled = false;
+          await syncProfileToSupabase();
+        } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem(LOCAL_PHOTO_KEY)) {
+          if (confirm("Also remove your private Home Page photo from this device?")) {
+            localStorage.removeItem(LOCAL_PHOTO_KEY);
+          }
+        }
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
       state = getDefaultState();
       saveState();
       subscribeOwnerCheers();
       renderAll();
-      showToast("Demo reset to starting state.");
+      showToast("Progress reset to Beginner Tier 1.");
     }
 
     // =========================================================
@@ -3160,16 +3643,10 @@
       copyText(txt, "คัดลอกข้อความภาษาไทยแล้ว!");
     }
 
-    function demoPasteWatch() {
-      document.getElementById("watchImportInput").value =
-        "สรุปการออกกำลังกายล่าสุดของฉัน: Traditional Strength Training · 34 min · 268 kcal · Avg HR 138 bpm (Apple Watch Ultra 2)";
-      showToast("วางตัวอย่างข้อมูลจาก Apple Watch แล้ว");
-    }
-
     function importWatchWorkout() {
       const val = document.getElementById("watchImportInput").value.trim();
       if (!val) {
-        showToast("กรุณาวางข้อความสรุปก่อน หรือกด Demo Paste");
+        showToast("กรุณาวางข้อความสรุปจาก Apple Watch ก่อน");
         return;
       }
       document.getElementById("watchImportInput").value = "";
@@ -3180,22 +3657,27 @@
     // TAB 4: SHARE & CHEER SQUAD
     // =========================================================
     function renderShareTab() {
-      document.getElementById("shareEnabledToggle").checked = state.shareEnabled;
-      document.getElementById("displayNameInput").value = state.displayName;
+      document.getElementById("shareEnabledToggle").checked = !!state.shareEnabled;
+      const nameInput = document.getElementById("displayNameInput");
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = state.displayName;
+      }
       document.getElementById("privStreak").checked = state.privacy.streak;
       document.getElementById("privTiers").checked = state.privacy.tiers;
       document.getElementById("privFocus").checked = state.privacy.focus;
       document.getElementById("privHistory").checked = state.privacy.history;
 
+      const nameShown = state.displayName.trim() || "Athlete";
+      const weeklyCount = getWeeklySessionsCount();
       const preview = document.getElementById("sharePreviewCard");
       if (!state.shareEnabled) {
-        preview.innerHTML = `<strong>Sharing is paused</strong><div style="font-size:12px; opacity:0.85; margin-top:4px;">Turn on the toggle above to let friends see your progress.</div>`;
+        preview.innerHTML = `<strong>Sharing is paused</strong><div style="font-size:12px; opacity:0.85; margin-top:4px;">Turn on the toggle above (or tap Copy Cheer Link) to let friends view your progress and send cheers.</div>`;
       } else {
         preview.innerHTML = `
           <div style="font-size:12px; opacity:0.85;">Live Share Card Preview</div>
-          <div style="font-size:18px; font-weight:800; margin:2px 0 8px;">${escapeHtml(state.displayName)}'s EvolveFit Journey 🌿</div>
+          <div style="font-size:18px; font-weight:800; margin:2px 0 8px;">${escapeHtml(nameShown)}'s EvolveFit Journey 🌿</div>
           ${state.privacy.focus ? `<div style="font-size:12px; margin-bottom:4px;">🎯 Focus: ${escapeHtml(state.focus)}</div>` : ""}
-          ${state.privacy.streak ? `<div style="font-size:12px; margin-bottom:4px;">🔥 ${state.streak}-day streak · ${state.totalSessions} sessions</div>` : ""}
+          ${state.privacy.streak ? `<div style="font-size:12px; margin-bottom:4px;">🔥 ${weeklyCount} this week · ${state.totalSessions} total sessions</div>` : ""}
           ${state.privacy.tiers ? `<div style="font-size:12px;">🌱 Tiers: Push T${state.tiers.push+1} · Pull T${state.tiers.pull+1} · Squat T${state.tiers.squat+1} · Core T${state.tiers.core+1}</div>` : ""}
         `;
       }
@@ -3203,18 +3685,21 @@
       document.getElementById("cheerCountLabel").textContent = `${state.cheers.length} notes`;
       const feed = document.getElementById("cheerFeed");
       if (!state.cheers.length) {
-        feed.innerHTML = `<p class="muted" style="margin:0;">No cheers yet. Share your link to invite your Cheer Squad!</p>`;
+        feed.innerHTML = `<p class="muted" style="margin:0;">No cheers yet. Share your Cheer Link to invite your Cheer Squad!</p>`;
       } else {
         feed.innerHTML = state.cheers.map(c => `
           <div class="cheer-item">
             <div>
               <div class="cheer-sender">${escapeHtml(c.sender)}</div>
               <p class="cheer-msg thai">${escapeHtml(c.message)}</p>
-              <div class="cheer-time">${escapeHtml(c.time)}</div>
+              <div class="cheer-time">${escapeHtml(c.createdAt ? formatCheerTime(c.createdAt) : (c.time || ""))}</div>
             </div>
-            <button class="thank-btn ${c.thanked ? 'thanked' : ''}" onclick="toggleThank('${escapeHtml(c.id)}')">
-              ${c.thanked ? '❤️ Thanked' : '🤍 Thank'}
-            </button>
+            <div class="cheer-actions">
+              <button class="thank-btn ${c.thanked ? 'thanked' : ''}" data-cheer-id="${escapeHtml(c.id)}" onclick="toggleThank(this.dataset.cheerId)">
+                ${c.thanked ? '❤️ Thanked' : '🤍 Thank'}
+              </button>
+              <button class="cheer-del-btn" data-cheer-id="${escapeHtml(c.id)}" onclick="deleteCheer(this.dataset.cheerId)" title="Delete cheer">🗑</button>
+            </div>
           </div>
         `).join("");
       }
@@ -3227,10 +3712,15 @@
     }
 
     function updateDisplayName(val) {
-      state.displayName = val || "Athlete";
-      saveState();
+      // Allow clearing freely and debounce cloud sync instead of sending 1 RPC per keystroke
+      state.displayName = val;
+      saveLocalState();
       renderTodayTab();
       renderShareTab();
+      clearTimeout(displayNameSyncTimer);
+      displayNameSyncTimer = setTimeout(() => {
+        syncProfileToSupabase();
+      }, 600);
     }
 
     function updatePrivacy() {
@@ -3252,19 +3742,35 @@
       return `${getBaseUrl()}?share=${encodeURIComponent(state.profileId)}`;
     }
 
-    async function copyShareLink() {
-      await syncProfileToSupabase();
-      copyText(getShareUrl(), "Live Cheer Link copied!");
+    // Must-Fix #9: Copy synchronously inside tap gesture BEFORE network sync
+    function copyShareLink() {
+      let enabledMsg = "Live Cheer Link copied!";
+      if (!state.shareEnabled) {
+        state.shareEnabled = true;
+        saveLocalState();
+        renderShareTab();
+        enabledMsg = "Sharing turned on & Cheer Link copied!";
+      }
+      const url = getShareUrl();
+      copyText(url, enabledMsg);
+      syncProfileToSupabase();
     }
 
-    async function copyLineUpdate() {
-      await syncProfileToSupabase();
-      const msg = `🌿 ${state.displayName}'s EvolveFit Update!\n🔥 ${state.streak}-day streak (${state.totalSessions} sessions)\n🎯 Focus: ${state.focus}\nมาดูความคืบหน้าและส่งกำลังใจให้กันได้ที่นี่เลย:\n${getShareUrl()}`;
+    function copyLineUpdate() {
+      if (!state.shareEnabled) {
+        state.shareEnabled = true;
+        saveLocalState();
+        renderShareTab();
+      }
+      const nameShown = state.displayName.trim() || "Athlete";
+      const weeklyCount = getWeeklySessionsCount();
+      const msg = `🌿 ${nameShown}'s EvolveFit Update!\n🔥 ${weeklyCount} sessions this week (${state.totalSessions} total)\n🎯 Focus: ${state.focus}\nมาดูความคืบหน้าและส่งกำลังใจให้กันได้ที่นี่เลย:\n${getShareUrl()}`;
       copyText(msg, "Copied LINE / WhatsApp message!");
+      syncProfileToSupabase();
     }
 
     function copyInviteApp() {
-      const msg = `🌿 Join me on EvolveFit! Track adaptive workouts on your iPhone & cheer each other on live:\n${getBaseUrl()}\n(Or cheer my current progress here: ${getShareUrl()})`;
+      const msg = `🌿 Join me on EvolveFit! Track beginner-friendly workouts on your iPhone or iPad:\n${getBaseUrl()}`;
       copyText(msg, "App invite message copied!");
     }
 
@@ -3272,9 +3778,10 @@
       const cheer = state.cheers.find(c => c.id === id);
       if (!cheer) return;
       cheer.thanked = !cheer.thanked;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalState();
       renderShareTab();
-      if (supabaseClient && !id.startsWith("c") && !id.startsWith("loc_")) {
+      // N1: check exact sample IDs only, never !id.startsWith("c") (UUIDs can start with "c"!)
+      if (supabaseClient && id !== "c1" && id !== "c2" && !id.startsWith("loc_")) {
         try {
           await supabaseClient.rpc("toggle_evolvefit_thank", {
             p_profile_id: state.profileId,
@@ -3284,6 +3791,24 @@
           });
         } catch (e) {}
       }
+    }
+
+    async function deleteCheer(id) {
+      if (!confirm("Delete this cheer message?")) return;
+      state.cheers = state.cheers.filter(c => c.id !== id);
+      saveLocalState();
+      renderShareTab();
+      updateUnreadBadge();
+      if (supabaseClient && id !== "c1" && id !== "c2" && !id.startsWith("loc_")) {
+        try {
+          await supabaseClient.rpc("delete_evolvefit_cheer", {
+            p_profile_id: state.profileId,
+            p_edit_token: state.editToken,
+            p_cheer_id: id
+          });
+        } catch (e) {}
+      }
+      showToast("Cheer removed.");
     }
 
     // =========================================================
@@ -3327,43 +3852,62 @@
       const cheerBox = document.getElementById("supporterCheerBox");
       let profile = null;
 
-      if (!isPreview && sharedId && supabaseClient) {
+      if (!isPreview && sharedId) {
+        if (!supabaseClient) {
+          cheerBox.classList.add("hidden");
+          supporterCheers = [];
+          renderSupporterCheerFeed();
+          dash.innerHTML = `<div class="card"><strong style="font-size:16px; display:block; margin-bottom:6px;">Could not load Cheer Link</strong><p class="muted" style="margin:0;">Please check your internet connection and try again.</p></div>`;
+          return;
+        }
         dash.innerHTML = `<div class="card"><p class="muted" style="margin:0;">Loading live progress…</p></div>`;
         try {
           const { data, error } = await supabaseClient.rpc("get_evolvefit_shared_profile", {
             p_share_id: sharedId
           });
-          if (!error && data) {
-            if (!data.available) {
-              cheerBox.classList.add("hidden");
-              supporterCheers = [];
-              renderSupporterCheerFeed();
-              dash.innerHTML = `
-                <div class="card">
-                  <strong style="font-size:16px; display:block; margin-bottom:6px;">
-                    ${data.reason === "paused" ? "Sharing is paused" : "Profile not found"}
-                  </strong>
-                  <p class="muted" style="margin:0;">
-                    ${data.reason === "paused"
-                      ? `${escapeHtml(data.display_name || "This athlete")} paused sharing for now. Check back later!`
-                      : "This Cheer Link is not synced yet. Ask your friend to open EvolveFit once with internet connected."}
-                  </p>
-                </div>
-              `;
-              return;
-            }
-            profile = data;
-            supporterCheers = Array.isArray(data.cheers) ? data.cheers : [];
-            subscribeSupporterCheers(sharedId);
+          if (error || !data) {
+            // N5: Never fall back to viewer's own profile when a friend's Cheer Link fails!
+            cheerBox.classList.add("hidden");
+            supporterCheers = [];
+            renderSupporterCheerFeed();
+            dash.innerHTML = `<div class="card"><strong style="font-size:16px; display:block; margin-bottom:6px;">Could not load Cheer Link</strong><p class="muted" style="margin:0;">Unable to reach EvolveFit right now. Please refresh and try again.</p></div>`;
+            return;
           }
-        } catch (e) {}
+          if (!data.available) {
+            cheerBox.classList.add("hidden");
+            supporterCheers = [];
+            renderSupporterCheerFeed();
+            dash.innerHTML = `
+              <div class="card">
+                <strong style="font-size:16px; display:block; margin-bottom:6px;">
+                  ${data.reason === "paused" ? "Sharing is paused" : "Profile not found"}
+                </strong>
+                <p class="muted" style="margin:0;">
+                  ${data.reason === "paused"
+                    ? `${escapeHtml(data.display_name || "This athlete")} paused sharing for now. Check back later!`
+                    : "This Cheer Link is not synced yet. Ask your friend to open EvolveFit once with internet connected."}
+                </p>
+              </div>
+            `;
+            return;
+          }
+          profile = data;
+          supporterCheers = Array.isArray(data.cheers) ? data.cheers : [];
+          subscribeSupporterCheers(sharedId);
+        } catch (e) {
+          cheerBox.classList.add("hidden");
+          supporterCheers = [];
+          renderSupporterCheerFeed();
+          dash.innerHTML = `<div class="card"><strong style="font-size:16px; display:block; margin-bottom:6px;">Could not load Cheer Link</strong><p class="muted" style="margin:0;">Network error while loading this profile. Please refresh and try again.</p></div>`;
+          return;
+        }
       }
 
       if (!profile) {
         profile = {
-          display_name: state.displayName,
+          display_name: state.displayName.trim() || "Athlete",
           focus: state.focus,
-          streak: state.streak,
+          streak: getWeeklySessionsCount(),
           total_sessions: state.totalSessions,
           tiers: state.tiers,
           privacy: state.privacy,
@@ -3374,13 +3918,16 @@
           sender_name: c.sender,
           message: c.message,
           thanked: c.thanked,
-          created_at: c.time
+          created_at: c.createdAt || c.time
         }));
       }
 
       cheerBox.classList.remove("hidden");
       const priv = profile.privacy || { streak: true, tiers: true, focus: true, history: true };
       const recentHist = Array.isArray(profile.recent_history) ? profile.recent_history.slice(0, 5) : [];
+      // Must-Fix #1: Strictly coerce all numeric fields to prevent XSS via crafted payloads
+      const safeWeekly = Math.max(0, Math.floor(Number(profile.streak) || 0));
+      const safeSessions = Math.max(0, Math.floor(Number(profile.total_sessions) || 0));
 
       dash.innerHTML = `
         <div class="card hero-card">
@@ -3388,21 +3935,24 @@
           <h2>${escapeHtml(profile.display_name)}'s Progress 🌿</h2>
           ${priv.streak && profile.streak != null ? `
             <div class="hero-stats" style="margin-top:12px; margin-bottom:0; grid-template-columns: repeat(2, 1fr);">
-              <div class="stat-box"><span class="stat-val">${profile.streak}</span><span class="stat-lbl">Day Streak</span></div>
-              <div class="stat-box"><span class="stat-val">${profile.total_sessions}</span><span class="stat-lbl">Sessions Done</span></div>
+              <div class="stat-box"><span class="stat-val">${safeWeekly}</span><span class="stat-lbl">This Week</span></div>
+              <div class="stat-box"><span class="stat-val">${safeSessions}</span><span class="stat-lbl">Sessions Done</span></div>
             </div>
           ` : ""}
         </div>
-        ${priv.tiers && profile.tiers ? `
+        ${priv.tiers && profile.tiers && typeof profile.tiers === "object" ? `
           <div class="card">
             <strong style="font-size:14px; display:block; margin-bottom:10px;">Current Skill Tiers</strong>
             <div class="row-gap">
-              ${Object.keys(SKILL_TREES).map(k => `
-                <div style="background:var(--surface-soft); padding:10px; border-radius:12px; text-align:center;">
-                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">${SKILL_TREES[k].label}</div>
-                  <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">Tier ${(profile.tiers[k] || 0) + 1}</div>
-                </div>
-              `).join("")}
+              ${Object.keys(SKILL_TREES).map(k => {
+                const safeTier = Math.max(0, Math.min(3, Math.floor(Number(profile.tiers[k]) || 0)));
+                return `
+                  <div style="background:var(--surface-soft); padding:10px; border-radius:12px; text-align:center;">
+                    <div style="font-size:11px; color:var(--text-muted); font-weight:700;">${SKILL_TREES[k].label}</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">Tier ${safeTier + 1}</div>
+                  </div>
+                `;
+              }).join("")}
             </div>
           </div>
         ` : ""}
@@ -3411,8 +3961,8 @@
             <strong style="font-size:14px; display:block; margin-bottom:10px;">Recent Activity</strong>
             ${recentHist.map(h => `
               <div class="history-item">
-                <div class="history-meta">${escapeHtml(h.date || "")}${h.effort ? " · " + escapeHtml(h.effort) : ""}</div>
-                <div class="history-title">${escapeHtml(h.summary || "")}</div>
+                <div class="history-meta">${escapeHtml(formatHistoryDate(h))}${h.effort ? " · " + escapeHtml(h.effort) : ""}</div>
+                <div class="history-title">${escapeHtml(h.sharedSummary || h.summary || "")}</div>
               </div>
             `).join("")}
           </div>
@@ -3422,10 +3972,11 @@
     }
 
     function closeSupporterView() {
-      if (supporterCheerChannel && supabaseClient) {
-        supabaseClient.removeChannel(supporterCheerChannel);
-        supporterCheerChannel = null;
+      if (supporterPollTimer) {
+        clearInterval(supporterPollTimer);
+        supporterPollTimer = null;
       }
+      activeSupporterShareId = null;
       document.getElementById("supporterView").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
@@ -3451,7 +4002,13 @@
       if (supabaseClient) {
         if (btn) btn.disabled = true;
         try {
-          if (activeSupporterIsPreview) await syncProfileToSupabase();
+          if (activeSupporterIsPreview) {
+            if (!state.shareEnabled) {
+              state.shareEnabled = true;
+              saveLocalState();
+            }
+            await syncProfileToSupabase();
+          }
           const { data, error } = await supabaseClient.rpc("send_evolvefit_cheer", {
             p_share_id: targetId,
             p_sender_name: sender,
@@ -3467,16 +4024,16 @@
             renderSupporterCheerFeed();
           }
           if (activeSupporterIsPreview && data && !state.cheers.some(c => c.id === data.id)) {
-            state.cheers = state.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
             state.cheers.unshift({
               id: data.id,
               sender: data.sender_name,
               message: data.message,
+              createdAt: data.created_at,
               time: formatCheerTime(data.created_at),
               thanked: false,
               unread: true
             });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            saveLocalState();
             updateUnreadBadge();
           }
           document.getElementById("supporterMsg").value = "";
@@ -3487,40 +4044,80 @@
         }
       }
 
-      // Offline fallback (preview mode)
+      // Offline fallback (preview mode only)
+      if (!activeSupporterIsPreview) {
+        showToast("Could not send cheer — check your internet connection.");
+        return;
+      }
+      const nowIso = new Date().toISOString();
       const newCheer = {
         id: "loc_" + Date.now(),
         sender,
         message,
+        createdAt: nowIso,
         time: "Just now",
         thanked: false,
         unread: true
       };
       state.cheers.unshift(newCheer);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      supporterCheers.unshift({ id: newCheer.id, sender_name: sender, message, thanked: false, created_at: "Just now" });
+      saveLocalState();
+      supporterCheers.unshift({ id: newCheer.id, sender_name: sender, message, thanked: false, created_at: nowIso });
       renderSupporterCheerFeed();
       document.getElementById("supporterMsg").value = "";
       showToast("Cheer saved locally! 💐");
       updateUnreadBadge();
     }
 
+    function showManualCopyFallback(text) {
+      const box = document.getElementById("manualCopyBox");
+      const inp = document.getElementById("manualCopyInput");
+      if (box && inp) {
+        inp.value = text;
+        box.classList.remove("hidden");
+        inp.focus();
+        inp.select();
+      }
+      showToast("Could not copy automatically — tap the box below to copy manually.");
+    }
+
+    // Must-Fix #9: Show success toast ONLY when copy actually succeeded
     function copyText(text, successMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            const box = document.getElementById("manualCopyBox");
+            if (box) box.classList.add("hidden");
+            showToast(successMsg);
+          })
+          .catch(() => fallbackCopy(text, successMsg));
       } else {
         fallbackCopy(text, successMsg);
       }
     }
 
     function fallbackCopy(text, successMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(successMsg);
+      let ok = false;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = document.execCommand("copy") === true;
+        document.body.removeChild(ta);
+      } catch (e) {
+        ok = false;
+      }
+      if (ok) {
+        const box = document.getElementById("manualCopyBox");
+        if (box) box.classList.add("hidden");
+        showToast(successMsg);
+      } else {
+        showManualCopyFallback(text);
+      }
     }
 
     function renderAll() {

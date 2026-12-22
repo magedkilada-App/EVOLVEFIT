@@ -16,8 +16,14 @@ const CameraCoach = (() => {
   let soundEnabled = true;
   let audioCtx = null;
 
+  // Concurrency & lifecycle guards (prevents leaked streams on quick Close/double Start)
+  let activeSessionToken = 0;
+  let isOpening = false;
+  let lastStatusCb = null;
+  let detectErrorShown = false;
+
   // Session tracking state
-  let config = null; // { exKey, trackType, target, unit, setNumber, totalSets, onUpdate, onSetComplete }
+  let config = null; // { exKey, trackType, target, unit, setNumber, totalSets, onUpdate, onSetComplete, isDemo }
   let count = 0;
   let stage = "ready"; // "ready" | "down" | "up"
   let holdAccum = 0;
@@ -34,6 +40,17 @@ const CameraCoach = (() => {
     [11, 23], [12, 24], [23, 24],
     [23, 25], [25, 27], [24, 26], [26, 28]
   ];
+
+  // Must be invoked synchronously inside a user tap handler for iOS Safari audio
+  function unlockAudio() {
+    if (!soundEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
 
   function playTone(freq, dur = 0.12, type = "sine", vol = 0.14) {
     if (!soundEnabled) return;
@@ -66,8 +83,12 @@ const CameraCoach = (() => {
     setTimeout(() => playTone(783.99, 0.30, "triangle", 0.18), 220);
   }
 
-  function calcAngle(a, b, c) {
-    const rad = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+  // Aspect-ratio corrected 2D angle calculation (consistent across portrait & landscape)
+  function calcAngle(a, b, c, frameW = 640, frameH = 480) {
+    const ax = a.x * frameW, ay = a.y * frameH;
+    const bx = b.x * frameW, by = b.y * frameH;
+    const cx = c.x * frameW, cy = c.y * frameH;
+    const rad = Math.atan2(cy - by, cx - bx) - Math.atan2(ay - by, ax - bx);
     let deg = Math.abs((rad * 180) / Math.PI);
     if (deg > 180) deg = 360 - deg;
     return deg;
@@ -89,10 +110,18 @@ const CameraCoach = (() => {
     return "squat";
   }
 
+  function stopStreamTracks(s) {
+    if (!s) return;
+    try {
+      s.getTracks().forEach(t => t.stop());
+    } catch (e) {}
+  }
+
   async function ensureLandmarker(statusCb) {
     if (poseLandmarker) return poseLandmarker;
     if (visionLoading) {
       while (visionLoading) await new Promise(r => setTimeout(r, 120));
+      if (!poseLandmarker) throw new Error("Pose model failed to load.");
       return poseLandmarker;
     }
     visionLoading = true;
@@ -137,6 +166,7 @@ const CameraCoach = (() => {
   }
 
   function triggerRepComplete(goodEn, goodTh) {
+    if (!config) return;
     const now = performance.now();
     if (now - lastRepTs < 650) return;
     lastRepTs = now;
@@ -153,8 +183,13 @@ const CameraCoach = (() => {
 
   function finishSet() {
     playSetCompleteChord();
-    formCueEn = "🎉 Set Complete! Amazing work!";
-    formCueTh = "🎉 จบเซตแล้ว! เก่งมากเลย!";
+    if (demoMode) {
+      formCueEn = "🎯 Demo Complete! (Preview only — no real set saved)";
+      formCueTh = "🎯 จบการทดลองแล้ว! (ตัวอย่างเท่านั้น ไม่ได้บันทึกเซตจริง)";
+    } else {
+      formCueEn = "🎉 Set Complete! Amazing work!";
+      formCueTh = "🎉 จบเซตแล้ว! เก่งมากเลย!";
+    }
     formQuality = "good";
     emitUpdate({ setCompleted: true });
     if (demoTimerId) {
@@ -163,16 +198,15 @@ const CameraCoach = (() => {
     }
     const cb = config && config.onSetComplete;
     const finishedCount = count;
-    // Pause auto-counting briefly so user sees celebration
+    // Pause auto-counting so user sees celebration; keep camera stream alive for Next Set
     running = false;
     if (cb) cb(finishedCount);
   }
 
-  function evaluatePose(lm, dtSec) {
+  function evaluatePose(lm, dtSec, frameW, frameH) {
     if (!config || !running) return;
     const type = config.trackType;
 
-    // Check core visibility
     const bodyVis = ((lm[11]?.visibility || 0) + (lm[12]?.visibility || 0) + (lm[23]?.visibility || 0) + (lm[24]?.visibility || 0)) / 4;
     if (bodyVis < 0.38) {
       formCueEn = "Step back slightly so AI can see your full form";
@@ -184,7 +218,7 @@ const CameraCoach = (() => {
 
     if (type === "squat") {
       const [hIdx, kIdx, aIdx] = pickSide(lm, [23, 25, 27], [24, 26, 28]);
-      const angle = calcAngle(lm[hIdx], lm[kIdx], lm[aIdx]);
+      const angle = calcAngle(lm[hIdx], lm[kIdx], lm[aIdx], frameW, frameH);
       smoothAngle = smoothAngle * 0.65 + angle * 0.35;
       if (smoothAngle < 122) {
         stage = "down";
@@ -200,14 +234,14 @@ const CameraCoach = (() => {
         triggerRepComplete("Strong squat! Keep flowing 🌿", "สควอตสวยมาก! ทำต่อได้เลย 🌿");
         return;
       } else if (stage === "ready") {
-        formCueEn = "Ready! Lower smoothly into your squat";
-        formCueTh = "พร้อมแล้ว! ค่อยๆ ย่อตัวลงช้าๆ";
+        formCueEn = "Stand side-on & lower smoothly into your squat";
+        formCueTh = "ยืนหันข้างให้กล้องแล้วค่อยๆ ย่อตัวลงช้าๆ";
         formQuality = "neutral";
       }
       emitUpdate({ metric: `${Math.round(smoothAngle)}° knee` });
     } else if (type === "push") {
       const [sIdx, eIdx, wIdx] = pickSide(lm, [11, 13, 15], [12, 14, 16]);
-      const angle = calcAngle(lm[sIdx], lm[eIdx], lm[wIdx]);
+      const angle = calcAngle(lm[sIdx], lm[eIdx], lm[wIdx], frameW, frameH);
       smoothAngle = smoothAngle * 0.65 + angle * 0.35;
       if (smoothAngle < 115) {
         stage = "down";
@@ -219,15 +253,14 @@ const CameraCoach = (() => {
         triggerRepComplete("Clean press! Nice control 💪", "ดันสวยมาก คุมจังหวะได้ดี 💪");
         return;
       } else if (stage === "ready") {
-        formCueEn = "Ready! Bend elbows gently toward wall/floor";
-        formCueTh = "พร้อมแล้ว! ค่อยๆ งอศอกลงช้าๆ";
+        formCueEn = "Stand side-on & bend elbows gently";
+        formCueTh = "ยืนหันข้างให้กล้องแล้วค่อยๆ งอศอกลงช้าๆ";
         formQuality = "neutral";
       }
       emitUpdate({ metric: `${Math.round(smoothAngle)}° elbow` });
     } else if (type === "pull") {
-      // Compare wrist spread vs shoulder width (great for Band Pull-Aparts!) + elbow angle
-      const shoulderW = Math.max(0.05, Math.hypot(lm[11].x - lm[12].x, lm[11].y - lm[12].y));
-      const wristW = Math.hypot(lm[15].x - lm[16].x, lm[15].y - lm[16].y);
+      const shoulderW = Math.max(0.05, Math.hypot((lm[11].x - lm[12].x) * frameW, (lm[11].y - lm[12].y) * frameH));
+      const wristW = Math.hypot((lm[15].x - lm[16].x) * frameW, (lm[15].y - lm[16].y) * frameH);
       const ratio = wristW / shoulderW;
       if (ratio > 2.05) {
         stage = "down";
@@ -239,14 +272,14 @@ const CameraCoach = (() => {
         triggerRepComplete("Great pull! Shoulders relaxed ✨", "ดึงสวยมาก ผ่อนไหล่สบายๆ ✨");
         return;
       } else if (stage === "ready") {
-        formCueEn = "Hold band at chest height & pull wide";
-        formCueTh = "จับยางยืดระดับอกแล้วดึงกางออกช้าๆ";
+        formCueEn = "Face camera & pull both hands wide at chest height";
+        formCueTh = "หันหน้าเข้าหากล้องแล้วดึงกางแขนระดับอกช้าๆ";
         formQuality = "neutral";
       }
       emitUpdate({ metric: `${ratio.toFixed(1)}× span` });
     } else if (type === "bridge") {
       const [sIdx, hIdx, kIdx] = pickSide(lm, [11, 23, 25], [12, 24, 26]);
-      const angle = calcAngle(lm[sIdx], lm[hIdx], lm[kIdx]);
+      const angle = calcAngle(lm[sIdx], lm[hIdx], lm[kIdx], frameW, frameH);
       smoothAngle = smoothAngle * 0.65 + angle * 0.35;
       if (smoothAngle > 156) {
         stage = "down";
@@ -276,15 +309,15 @@ const CameraCoach = (() => {
         triggerRepComplete("Graceful rep! Keep breathing 🌟", "ท่าสวยมาก หายใจต่อเนื่อง 🌟");
         return;
       } else if (stage === "ready") {
-        formCueEn = "Sweep both arms upward smoothly";
-        formCueTh = "วาดแขนทั้งสองข้างขึ้นช้าๆ";
+        formCueEn = "Face camera & sweep both arms upward smoothly";
+        formCueTh = "หันหน้าเข้าหากล้องแล้ววาดแขนขึ้นช้าๆ";
         formQuality = "neutral";
       }
       emitUpdate();
     } else if (type === "march") {
       const hipY = (lm[23].y + lm[24].y) / 2;
       const topKneeY = Math.min(lm[25].y, lm[26].y);
-      const liftRatio = hipY - topKneeY; // higher means knee closer to hip
+      const liftRatio = hipY - topKneeY;
       if (liftRatio > -0.10) {
         stage = "down";
         formCueEn = "Great lift! Lower gently & switch";
@@ -295,13 +328,12 @@ const CameraCoach = (() => {
         triggerRepComplete("Awesome rhythm! Core engaged ⚡", "จังหวะดีมาก หน้าท้องเกร็งสวย ⚡");
         return;
       } else if (stage === "ready") {
-        formCueEn = "Stand tall & lift your knee/leg with control";
-        formCueTh = "ยืนตัวตรงแล้วยกเข่าหรือกางขาช้าๆ";
+        formCueEn = "Stand tall & lift your knee with control";
+        formCueTh = "ยืนตัวตรงแล้วยกเข่าขึ้นช้าๆ";
         formQuality = "neutral";
       }
       emitUpdate();
     } else {
-      // Timed Hold (Plank, Dead Bugs, Arm Circles, Bird-Dog, Child's Pose, etc.)
       holdAccum += dtSec;
       formCueEn = "Holding steady! Keep breathing smoothly 🌿";
       formCueTh = "ค้างท่าได้ดีมาก! หายใจเข้าออกสม่ำเสมอ 🌿";
@@ -361,7 +393,6 @@ const CameraCoach = (() => {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle tracking grid
     ctx.strokeStyle = "rgba(110, 231, 183, 0.10)";
     ctx.lineWidth = 1;
     for (let x = 40; x < w; x += 40) {
@@ -371,7 +402,6 @@ const CameraCoach = (() => {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    // Animated synthetic 33-point skeleton doing smooth squats/reps
     const dip = wave * 0.16;
     const cx = 0.5;
     const lm = [];
@@ -389,25 +419,36 @@ const CameraCoach = (() => {
     lm[28] = { x: cx + 0.10, y: 0.87, visibility: 1 };
     drawSkeleton(ctx, w, h, lm, false);
 
-    // Head circle
     ctx.strokeStyle = "#6ee7b7";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx * w, (0.19 + dip) * h, 18, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Demo badge
-    ctx.fillStyle = "rgba(16, 40, 32, 0.8)";
+    ctx.fillStyle = "rgba(16, 40, 32, 0.85)";
     ctx.beginPath();
-    ctx.roundRect(12, 12, 188, 28, 14);
+    ctx.roundRect(12, 12, 224, 28, 14);
     ctx.fill();
     ctx.fillStyle = "#a7f3d0";
     ctx.font = "700 12px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("🎯 Live AI Tracking Preview", 24, 30);
+    ctx.fillText("🎯 Practice Demo (Not Saved)", 24, 30);
+  }
+
+  function startDemoInterval() {
+    if (demoTimerId) clearInterval(demoTimerId);
+    demoTimerId = setInterval(() => {
+      if (!running || !demoMode) return;
+      triggerRepComplete(
+        `Demo Rep #${count + 1} · Preview only`,
+        `ตัวอย่างครั้งที่ ${count + 1} · โหมดทดลอง`
+      );
+    }, 1450);
   }
 
   function loop(ts) {
-    if (!running && !demoMode) return;
+    // Must-Fix #6: always clear rafId before deciding whether to schedule next frame
+    rafId = null;
+    if (!running) return;
     const video = document.getElementById("aiCamVideo");
     const canvas = document.getElementById("aiCamCanvas");
     if (!canvas) return;
@@ -423,9 +464,11 @@ const CameraCoach = (() => {
     }
 
     if (video && video.readyState >= 2) {
-      if (canvas.width !== video.videoWidth && video.videoWidth > 0) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+      const vw = video.videoWidth || canvas.width || 640;
+      const vh = video.videoHeight || canvas.height || 480;
+      if (canvas.width !== vw && vw > 0) {
+        canvas.width = vw;
+        canvas.height = vh;
       }
       ctx.save();
       if (facingMode === "user") {
@@ -440,14 +483,21 @@ const CameraCoach = (() => {
           const result = poseLandmarker.detectForVideo(video, ts);
           if (result && result.landmarks && result.landmarks[0]) {
             drawSkeleton(ctx, canvas.width, canvas.height, result.landmarks[0], facingMode === "user");
-            evaluatePose(result.landmarks[0], dtSec);
+            evaluatePose(result.landmarks[0], dtSec, vw, vh);
           } else {
             formCueEn = "Step into camera view — full body works best";
             formCueTh = "เข้ามากลางกรอบกล้องให้เห็นเต็มตัวนะ";
             formQuality = "neutral";
             emitUpdate();
           }
-        } catch (e) {}
+        } catch (err) {
+          if (!detectErrorShown) {
+            detectErrorShown = true;
+            if (lastStatusCb) {
+              lastStatusCb("Pose detection paused on this frame — try better lighting or tap +1 Rep.");
+            }
+          }
+        }
       }
     }
 
@@ -457,8 +507,16 @@ const CameraCoach = (() => {
   }
 
   async function startCamera(cfg, statusCb) {
+    if (isOpening) return;
+    unlockAudio();
     stop();
-    config = { ...cfg, trackType: inferTrackType(cfg.exKey) };
+    isOpening = true;
+    detectErrorShown = false;
+    lastStatusCb = statusCb || null;
+    const myToken = ++activeSessionToken;
+    let localStream = null;
+
+    config = { ...cfg, trackType: inferTrackType(cfg.exKey), isDemo: false };
     count = 0;
     stage = "ready";
     holdAccum = 0;
@@ -470,56 +528,78 @@ const CameraCoach = (() => {
     formCueTh = "กำลังเปิดกล้องและ AI บนเครื่อง...";
     emitUpdate();
 
-    const video = document.getElementById("aiCamVideo");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error("Camera API unavailable in this browser.");
-    }
-    if (statusCb) statusCb("Requesting camera access... · กำลังขอสิทธิ์เปิดกล้อง...");
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
-    video.srcObject = stream;
-    await video.play();
+    try {
+      const video = document.getElementById("aiCamVideo");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera API unavailable in this browser.");
+      }
+      if (statusCb) statusCb("Requesting camera access... · กำลังขอสิทธิ์เปิดกล้อง...");
+      localStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
 
-    await ensureLandmarker(statusCb);
-    running = true;
-    formCueEn = "AI Coach Ready! Begin your first rep 🌿";
-    formCueTh = "AI พร้อมนับแล้ว! เริ่มท่าแรกได้เลย 🌿";
-    emitUpdate({ ready: true });
-    rafId = requestAnimationFrame(loop);
+      // Must-Fix #8: check if user closed or restarted while waiting for camera permission
+      if (myToken !== activeSessionToken) {
+        stopStreamTracks(localStream);
+        return;
+      }
+
+      stream = localStream;
+      video.srcObject = stream;
+      await video.play();
+
+      if (myToken !== activeSessionToken) {
+        stop();
+        return;
+      }
+
+      await ensureLandmarker(statusCb);
+
+      if (myToken !== activeSessionToken) {
+        stop();
+        return;
+      }
+
+      running = true;
+      formCueEn = "AI Coach Ready! Begin your first rep 🌿";
+      formCueTh = "AI พร้อมนับแล้ว! เริ่มท่าแรกได้เลย 🌿";
+      emitUpdate({ ready: true });
+      rafId = requestAnimationFrame(loop);
+    } catch (err) {
+      stopStreamTracks(localStream);
+      stop();
+      throw err;
+    } finally {
+      isOpening = false;
+    }
   }
 
   function startDemo(cfg) {
+    unlockAudio();
     stop();
-    config = { ...cfg, trackType: inferTrackType(cfg.exKey) };
+    config = { ...cfg, trackType: inferTrackType(cfg.exKey), isDemo: true };
     count = 0;
     stage = "ready";
     demoPhase = 0;
     demoMode = true;
     running = true;
-    formCueEn = "Demo Simulation · Watching AI count every rep!";
-    formCueTh = "โหมดทดลอง · ดู AI นับจำนวนครั้งอัตโนมัติ!";
+    formCueEn = "Practice Demo · Watch AI count (no real sets saved)";
+    formCueTh = "โหมดทดลอง · ดู AI นับตัวอย่าง (ไม่ได้บันทึกเซตจริง)";
     formQuality = "good";
     emitUpdate({ ready: true });
 
     const canvas = document.getElementById("aiCamCanvas");
     if (canvas) { canvas.width = 480; canvas.height = 360; }
     rafId = requestAnimationFrame(loop);
-
-    demoTimerId = setInterval(() => {
-      if (!running || !demoMode) return;
-      triggerRepComplete(
-        `AI Detected Rep #${count + 1} · Great form!`,
-        `AI นับครั้งที่ ${count + 1} แล้ว · ท่าสวยมาก!`
-      );
-    }, 1450);
+    startDemoInterval();
   }
 
   function initManual(cfg) {
-    if (!config || config.exKey !== cfg.exKey || config.setNumber !== cfg.setNumber) {
+    unlockAudio();
+    if (!config || config.exKey !== cfg.exKey || config.setNumber !== cfg.setNumber || demoMode) {
       stop();
-      config = { ...cfg, trackType: inferTrackType(cfg.exKey) };
+      config = { ...cfg, trackType: inferTrackType(cfg.exKey), isDemo: false };
       count = 0;
       stage = "ready";
       running = false;
@@ -527,6 +607,7 @@ const CameraCoach = (() => {
   }
 
   function addManualRep() {
+    unlockAudio();
     if (!config) return;
     if (count >= config.target) return;
     lastRepTs = 0;
@@ -534,23 +615,32 @@ const CameraCoach = (() => {
   }
 
   function resetCounter(nextSetNumber) {
+    if (!config) return;
     count = 0;
     stage = "ready";
     holdAccum = 0;
-    if (config && nextSetNumber) config.setNumber = nextSetNumber;
+    lastFrameTs = 0;
+    if (nextSetNumber) config.setNumber = nextSetNumber;
     running = true;
-    formCueEn = "Ready for your next set! 🌿";
-    formCueTh = "พร้อมสำหรับเซตต่อไปแล้ว! 🌿";
+    formCueEn = demoMode ? "Demo restarted! (Preview only)" : "Ready for your next set! 🌿";
+    formCueTh = demoMode ? "เริ่มโหมดทดลองใหม่! (ตัวอย่างเท่านั้น)" : "พร้อมสำหรับเซตต่อไปแล้ว! 🌿";
     formQuality = "neutral";
     emitUpdate();
-    if (!rafId) rafId = requestAnimationFrame(loop);
+    // Must-Fix #6: unconditionally restart animation frame loop and demo timer
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+    if (demoMode) {
+      startDemoInterval();
+    }
   }
 
   async function flipCamera(statusCb) {
     facingMode = facingMode === "user" ? "environment" : "user";
-    if (config && !demoMode) {
-      const savedCount = count;
-      await startCamera(config, statusCb);
+    if (!config || demoMode || !stream) return;
+    const savedConfig = { ...config };
+    const savedCount = count;
+    await startCamera(savedConfig, statusCb);
+    if (config && running) {
       count = savedCount;
       emitUpdate();
     }
@@ -558,23 +648,42 @@ const CameraCoach = (() => {
 
   function toggleSound() {
     soundEnabled = !soundEnabled;
-    if (soundEnabled) playTone(660, 0.1, "triangle", 0.12);
+    if (soundEnabled) {
+      unlockAudio();
+      playTone(660, 0.1, "triangle", 0.12);
+    }
     return soundEnabled;
   }
 
   function stop() {
+    activeSessionToken += 1;
     running = false;
     demoMode = false;
+    isOpening = false;
+    config = null; // Must-Fix #8: never retain previous exercise config after stopping
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     if (demoTimerId) clearInterval(demoTimerId);
     demoTimerId = null;
     if (stream) {
-      stream.getTracks().forEach(t => t.stop());
+      stopStreamTracks(stream);
       stream = null;
     }
     const video = document.getElementById("aiCamVideo");
-    if (video) video.srcObject = null;
+    if (video) {
+      try { video.pause(); } catch (e) {}
+      video.srcObject = null;
+    }
+  }
+
+  // Must-Fix #8: automatically turn off camera if user leaves page or switches apps on iPhone/iPad
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", stop);
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && (stream || running)) stop();
+    });
   }
 
   return {
@@ -585,8 +694,11 @@ const CameraCoach = (() => {
     resetCounter,
     flipCamera,
     toggleSound,
+    unlockAudio,
     stop,
     isSoundOn: () => soundEnabled,
-    isRunning: () => running
+    isRunning: () => running,
+    isOpening: () => isOpening,
+    isDemo: () => demoMode
   };
 })();

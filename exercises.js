@@ -5,6 +5,11 @@
 
 const EXERCISE_GUIDES = {
   push_0: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "push",
+    cameraAngleEn: "Stand side-on to camera so AI sees your elbow bend",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นมุมงอศอกชัดเจน",
     nameEn: "Wall Push-ups",
     nameTh: "วิดพื้นกับผนัง",
     tagEn: "Gentle Chest & Arms",
@@ -29,23 +34,28 @@ const EXERCISE_GUIDES = {
     tipTh: "ผ่อนคลายไหล่ไม่ยกสูง ถ้าอยากให้ง่ายขึ้นให้ขยับเท้าเข้าใกล้ผนังอีกนิด"
   },
   push_1: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "push",
+    cameraAngleEn: "Stand side-on to camera so AI sees your elbow bend",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นมุมงอศอกชัดเจน",
     nameEn: "Incline Push-ups",
-    nameTh: "วิดพื้นเอียงกับขอบโต๊ะ/เก้าอี้",
+    nameTh: "วิดพื้นเอียงกับขอบโต๊ะ/เคาน์เตอร์",
     tagEn: "Elevated Press",
-    tagTh: "วิดพื้นระดับกลาง (ใช้ม้านั่ง)",
+    tagTh: "วิดพื้นระดับกลาง (ใช้ม้านั่ง/เคาน์เตอร์)",
     musclesEn: "Chest · Arms · Core",
     musclesTh: "อก · แขน · แกนกลาง",
     sprite: "media/push_1.webp",
     thumb: "media/push_1_anim.webp",
-    phasesEn: ["1. Hands on sturdy bench · Inhale", "2. Lower chest smoothly (elbows 45°)", "3. Hover near bench · Brace core", "4. Press up tall · Exhale"],
-    phasesTh: ["1. มือวางขอบม้านั่งมั่นคง · หายใจเข้า", "2. ลดหน้าอกลงช้าๆ (ศอกทำมุม 45°)", "3. ค้างใกล้ขอบม้านั่ง · เกร็งแกนกลาง", "4. ดันตัวขึ้นตรง · หายใจออก"],
+    phasesEn: ["1. Hands on sturdy counter · Inhale", "2. Lower chest smoothly (elbows 45°)", "3. Hover near surface · Brace core", "4. Press up tall · Exhale"],
+    phasesTh: ["1. มือวางขอบเคาน์เตอร์ที่มั่นคง · หายใจเข้า", "2. ลดหน้าอกลงช้าๆ (ศอกทำมุม 45°)", "3. ค้างใกล้ขอบ · เกร็งแกนกลาง", "4. ดันตัวขึ้นตรง · หายใจออก"],
     stepsEn: [
-      "Place hands shoulder-width on a sturdy bench, sofa edge, or counter.",
+      "Place hands shoulder-width on a sturdy kitchen counter or heavy bench that cannot slip.",
       "Keep hips in line with shoulders (no sagging) as you lower your chest.",
       "Drive through your palms to press smoothly back up."
     ],
     stepsTh: [
-      "วางมือกว้างเท่าไหล่บนม้านั่งหรือขอบโต๊ะที่มั่นคง",
+      "วางมือกว้างเท่าไหล่บนเคาน์เตอร์ครัวหรือม้านั่งที่มั่นคงและไม่เลื่อน",
       "รักษาสะโพกให้ตรงเป็นแนวเดียวกับไหล่ ไม่แอ่นหลัง",
       "ดันฝ่ามือขึ้นกลับท่าเริ่มต้นพร้อมหายใจออก"
     ],
@@ -53,6 +63,11 @@ const EXERCISE_GUIDES = {
     tipTh: "ยิ่งโต๊ะสูงยิ่งง่าย ยิ่งเตี้ยยิ่งท้าทายขึ้น"
   },
   push_2: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "push",
+    cameraAngleEn: "Place camera low & side-on to your mat",
+    cameraAngleTh: "วางกล้องต่ำและหันข้างให้เสื่อเพื่อให้เห็นมุมงอศอก",
     nameEn: "Floor Push-ups",
     nameTh: "วิดพื้นบนเสื่อ",
     tagEn: "Classic Full Press",
@@ -77,6 +92,11 @@ const EXERCISE_GUIDES = {
     tipTh: "สามารถวางเข่าลงบนเสื่อใน 2–3 ครั้งสุดท้ายเพื่อรักษาท่าให้สวยได้เสมอ"
   },
   push_3: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "push",
+    cameraAngleEn: "Place camera low & side-on to your mat",
+    cameraAngleTh: "วางกล้องต่ำและหันข้างให้เสื่อเพื่อให้เห็นมุมงอศอก",
     nameEn: "Decline Push-ups",
     nameTh: "วิดพื้นยกเท้าสูง",
     tagEn: "Upper-Chest Challenge",
@@ -103,6 +123,11 @@ const EXERCISE_GUIDES = {
   },
 
   pull_0: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "pull",
+    cameraAngleEn: "Stand facing the camera so AI sees both arms open wide",
+    cameraAngleTh: "ยืนหันหน้าเข้าหากล้องเพื่อให้ AI เห็นแขนกางออกทั้งสองข้าง",
     nameEn: "Band Pull-Aparts",
     nameTh: "ดึงยางยืดเปิดอก",
     tagEn: "Posture & Upper Back",
@@ -112,21 +137,23 @@ const EXERCISE_GUIDES = {
     sprite: "media/pull_0.webp",
     thumb: "media/pull_0_anim.webp",
     phasesEn: ["1. Hold band straight ahead · Inhale", "2. Pull hands wide at chest height", "3. Squeeze shoulder blades · Hold", "4. Return slowly with control"],
-    phasesTh: ["1. ยื่นแขนจับยางยืดด้านหน้า · หายใจเข้า", "2. ดึงแขนกางออกข้างระดับหน้าอก", "3. บีบสะบักเข้าหากัน · ค้าง 1 วิ", "4. ผ่อนแขนกลับช้าๆ อย่างคุมจังหวะ"],
+    phasesTh: ["1. ยื่นแขนจับยางยืดด้านหน้า · หายใจเข้า", "2. ดึงแขนกางออกข้างระดับหน้าอก", "3. บีบสะบักเข้าหากัน · ค้าง 1 วิ", "4. ผ่อนแขนกลับอย่างคุมจังหวะ"],
     stepsEn: [
-      "Stand tall holding a light resistance band (or towel) at chest height with straight arms.",
+      "Stand tall holding a light resistance band at chest height with straight arms.",
       "Pull both hands wide apart until the band lightly taps your chest.",
       "Squeeze your shoulder blades gently together, then return slowly."
     ],
     stepsTh: [
       "ยืนตัวตรง ถือยางยืดออกกำลังกายระดับหน้าอก แขนเหยียดตรง",
       "ดึงมือทั้งสองข้างกางออกจนยางยืดแตะหน้าอกเบาๆ",
-      "บีบสะบักหลังเข้าหากัน 1 วินาที แล้วค่อยๆ ผ่อนกลับ"
+      "บีบสะบักหลังเข้าหากัน 1 วินาที แล้วผ่อนกลับช้าๆ"
     ],
-    tipEn: "No band yet? You can use a long towel or perform slow 'Y-T' arm opens without equipment!",
-    tipTh: "ยังไม่มีสายยางยืด? ใช้ผ้าขนหนูยาวหรือกางแขนบีบสะบักเปล่าๆ แทนได้เลย!"
+    tipEn: "No resistance band yet? Skip the band and open both arms wide at chest height while squeezing your shoulder blades together!",
+    tipTh: "ยังไม่มีสายยางยืด? ทำมือเปล่าโดยกางแขนระดับหน้าอกแล้วบีบสะบักหลังเข้าหากันได้เลย!"
   },
   pull_1: {
+    unit: "reps",
+    aiSupported: false,
     nameEn: "Incline Rows",
     nameTh: "ดึงตัวเอียง (Row)",
     tagEn: "Back & Posture Builder",
@@ -136,7 +163,7 @@ const EXERCISE_GUIDES = {
     sprite: "media/pull_1.webp",
     thumb: "media/pull_1_anim.webp",
     phasesEn: ["1. Lean back with straight arms", "2. Pull elbows back toward ribs", "3. Squeeze back muscles · Smile", "4. Lower smoothly with control"],
-    phasesTh: ["1. เอนตัวหลังตรง แขนเหยียดตึง", "2. ดึงข้อศอกไปด้านหลังชิดลำตัว", "3. บีบกล้ามเนื้อหลัง · ค้างสั้นๆ", "4. ค่อยๆ ผ่อนตัวลงอย่างคุมจังหวะ"],
+    phasesTh: ["1. เอนตัวหลังตรง แขนเหยียดตึง", "2. ดึงข้อศอกไปด้านหลังชิดลำตัว", "3. บีบกล้ามเนื้อหลัง · ค้างสั้นๆ", "4. ผ่อนตัวลงอย่างคุมจังหวะ"],
     stepsEn: [
       "Hold suspension straps, a doorway trainer, or a sturdy waist-high bar and lean back slightly.",
       "Pull your chest toward your hands by driving elbows back.",
@@ -145,12 +172,14 @@ const EXERCISE_GUIDES = {
     stepsTh: [
       "จับสาย TRX หรือราวที่มั่นคง แล้วเอนตัวไปด้านหลังเล็กน้อย",
       "ดึงหน้าอกเข้าหามือโดยลากข้อศอกไปด้านหลัง",
-      "ผ่อนตัวลงช้าๆ โดยไม่ห่อไหล่"
+      "ผ่อนตัวลงช้าๆ โดยไม่ยกไหล่ขึ้น"
     ],
     tipEn: "Stand more upright for an easier beginner angle.",
     tipTh: "ยิ่งยืนตัวตั้งตรงมากเท่าไร ยิ่งทำได้ง่ายและสบายขึ้น"
   },
   pull_2: {
+    unit: "reps",
+    aiSupported: false,
     nameEn: "Single-Arm Rows",
     nameTh: "ดึงดัมเบลทีละข้าง",
     tagEn: "Balanced Back Strength",
@@ -161,21 +190,23 @@ const EXERCISE_GUIDES = {
     thumb: null,
     animType: "pull_row",
     phasesEn: ["1. Hand & knee steady on bench", "2. Pull elbow smoothly toward hip", "3. Pause & squeeze back", "4. Lower weight slowly"],
-    phasesTh: ["1. วางมือและเข่าบนม้านั่ง หลังตรง", "2. ดึงข้อศอกขึ้นเฉียงไปทางสะโพก", "3. ค้างบีบหลัง 1 วินาที", "4. วางแขนลงช้าๆ อย่างคุมจังหวะ"],
+    phasesTh: ["1. วางมือและเข่าบนม้านั่ง หลังตรง", "2. ดึงข้อศอกขึ้นเฉียงไปทางสะโพก", "3. ค้างบีบหลัง 1 วินาที", "4. วางแขนลงอย่างคุมจังหวะ"],
     stepsEn: [
-      "Place one hand and knee on a sturdy bench or chair; hold a light dumbbell or water bottle in the other hand.",
+      "Rest one hand on a sturdy bench or a chair braced against a wall; hold a light dumbbell or water bottle in the other hand.",
       "Pull your elbow toward your hip while keeping your back flat.",
       "Lower slowly and switch sides after your reps."
     ],
     stepsTh: [
-      "วางมือและเข่าข้างหนึ่งบนม้านั่งหรือเก้าอี้ อีกมือถือดัมเบลเบาหรือขวดน้ำ",
+      "วางมือข้างหนึ่งบนม้านั่งมั่นคงหรือเก้าอี้ที่ชิดผนัง อีกมือถือดัมเบลเบาหรือขวดน้ำ",
       "ดึงข้อศอกขึ้นเข้าหาเอวโดยรักษาหลังให้ตรงนิ่ง",
-      "ค่อยๆ ผ่อนลง ทำครบข้างแล้วสลับอีกข้าง"
+      "ผ่อนแขนลงช้าๆ ทำครบข้างแล้วสลับอีกข้าง"
     ],
     tipEn: "Think 'pull elbow to back pocket' rather than lifting with your wrist.",
     tipTh: "นึกภาพว่าดึงข้อศอกเข้าหากระเป๋ากางเกงด้านหลัง แทนที่จะเกร็งข้อมือ"
   },
   pull_3: {
+    unit: "reps",
+    aiSupported: false,
     nameEn: "Tempo Inverted Rows",
     nameTh: "ดึงตัวช้าแบบคุมจังหวะ",
     tagEn: "Deep Strength Control",
@@ -200,10 +231,15 @@ const EXERCISE_GUIDES = {
   },
 
   squat_0: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "squat",
+    cameraAngleEn: "Stand side-on to camera so AI sees your hip & knee bend",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นมุมย่อสะโพกและเข่าชัด",
     nameEn: "Box Squats",
     nameTh: "สควอตแตะเก้าอี้/กล่อง",
     tagEn: "Beginner Legs & Glutes",
-    tagTh: "ปั้นขาและสะโพก (มือใหม่ปลอดภัย)",
+    tagTh: "ปั้นขาและสะโพก (เหมาะกับมือใหม่)",
     musclesEn: "Glutes · Thighs · Core",
     musclesTh: "สะโพก · ต้นขา · แกนกลาง",
     sprite: "media/squat_0.webp",
@@ -224,6 +260,11 @@ const EXERCISE_GUIDES = {
     tipTh: "แค่แตะเก้าอี้เบาๆ แล้วลุกขึ้น ไม่ทิ้งน้ำหนักตัวลงแรงๆ"
   },
   squat_1: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "squat",
+    cameraAngleEn: "Stand side-on to camera so AI sees your squat depth",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นความลึกของการย่อ",
     nameEn: "Bodyweight Squats",
     nameTh: "สควอตน้ำหนักตัว",
     tagEn: "Full Lower-Body Flow",
@@ -233,7 +274,7 @@ const EXERCISE_GUIDES = {
     sprite: "media/squat_1.webp",
     thumb: "media/squat_1_anim.webp",
     phasesEn: ["1. Feet shoulder-width · Inhale", "2. Hips back, knees open gently", "3. Thighs near parallel · Chest up", "4. Drive up tall · Exhale"],
-    phasesTh: ["1. ยืนกางเท้าเท่าไหล่ · หายใจเข้า", "2. ย่อสะโพกลง เข่าเปิดตามปลายเท้า", "3. ต้นขาขนานพื้น · อกผาย", "4. ยืนขึ้นตรง · หายใจออก"],
+    phasesTh: ["1. ยืนกางเท้าเท่าไหล่ · หายใจเข้า", "2. ย่อสะโพกลง เข่าเปิดตามปลายเท้า", "3. ต้นขาเกือบขนานพื้น · อกผาย", "4. ยืนขึ้นตรง · หายใจออก"],
     stepsEn: [
       "Stand with feet shoulder-width apart and toes turned slightly outward.",
       "Sit back and down smoothly while keeping your chest lifted and heels grounded.",
@@ -248,6 +289,11 @@ const EXERCISE_GUIDES = {
     tipTh: "ย่อลงลึกเท่าที่รู้สึกสบายเข่าและสะโพก ไม่ต้องฝืน"
   },
   squat_2: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "squat",
+    cameraAngleEn: "Stand side-on to camera so AI sees your front knee bend",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นมุมย่อเข่าหน้า",
     nameEn: "Split Squats",
     nameTh: "สควอตขาแยก (ลันจ์อยู่กับที่)",
     tagEn: "Balance & Sculpting",
@@ -272,8 +318,13 @@ const EXERCISE_GUIDES = {
     tipTh: "ใช้มือแตะผนังหรือพนักเก้าอี้ช่วยทรงตัวได้ตลอดเลย"
   },
   squat_3: {
+    unit: "reps",
+    aiSupported: true,
+    aiTrackType: "squat",
+    cameraAngleEn: "Stand side-on to camera so AI sees your front knee bend",
+    cameraAngleTh: "ยืนหันข้างให้กล้องเพื่อให้ AI เห็นมุมย่อเข่าหน้า",
     nameEn: "Bulgarian Split Squats",
-    nameTh: "สควอตขาแยกวางเท้าหลังบนเบาะ",
+    nameTh: "สควอตขาแยกวางเท้าหลังบนม้านั่ง",
     tagEn: "Glute Power Tier",
     tagTh: "ปั้นสะโพกและขาระดับโปร",
     musclesEn: "Glutes · Quads · Stability",
@@ -298,10 +349,12 @@ const EXERCISE_GUIDES = {
   },
 
   core_0: {
+    unit: "reps",
+    aiSupported: false,
     nameEn: "Dead Bugs",
     nameTh: "บริหารหน้าท้องท่านอนสลับแขนขา",
-    tagEn: "Back-Friendly Core",
-    tagTh: "สร้างหน้าท้องแบบถนอมหลัง (มือใหม่)",
+    tagEn: "Gentle Core Control",
+    tagTh: "ฝึกแกนกลางลำตัว (เหมาะกับมือใหม่)",
     musclesEn: "Deep Core · Lower Back Stability",
     musclesTh: "หน้าท้องชั้นลึก · ประคองหลังล่าง",
     sprite: "media/core_0.webp",
@@ -322,6 +375,11 @@ const EXERCISE_GUIDES = {
     tipTh: "หากหลังล่างเริ่มลอยจากเสื่อ ให้ยกขาที่เหยียดสูงขึ้นอีกนิดเพื่อถนอมหลัง"
   },
   core_1: {
+    unit: "sec",
+    aiSupported: true,
+    aiTrackType: "hold",
+    cameraAngleEn: "Place camera low & side-on to your mat for timed hold",
+    cameraAngleTh: "วางกล้องต่ำด้านข้างเสื่อเพื่อจับเวลาค้างท่า",
     nameEn: "Forearm Plank",
     nameTh: "แพลงก์วางศอก",
     tagEn: "Full Core Stability",
@@ -346,6 +404,8 @@ const EXERCISE_GUIDES = {
     tipTh: "นึกภาพว่ากำลังแขม่วพุงเบาๆ เพื่อรูดซิปกางเกง จะช่วยให้เกร็งหน้าท้องได้ถูกจุด"
   },
   core_2: {
+    unit: "reps",
+    aiSupported: false,
     nameEn: "Bird-Dog Reach",
     nameTh: "ท่าเบิร์ดด็อกเหยียดแขนขาสลับ",
     tagEn: "Spine & Core Balance",
@@ -371,8 +431,13 @@ const EXERCISE_GUIDES = {
     tipTh: "นึกภาพว่ากำลังวางแก้วชาไว้บนหลังล่างไม่ให้หก!"
   },
   core_3: {
+    unit: "sec",
+    aiSupported: true,
+    aiTrackType: "hold",
+    cameraAngleEn: "Place camera low & side-on to your mat for timed hold",
+    cameraAngleTh: "วางกล้องต่ำด้านข้างเสื่อเพื่อจับเวลาค้างท่า",
     nameEn: "Hollow Body Hold",
-    nameTh: "เกร็งท้องท่ารูปเรือ",
+    nameTh: "ท่าฮอลโลว์บอดี้ (นอนหงายเกร็งท้องค้าง)",
     tagEn: "Deep Core Mastery",
     tagTh: "กระชับหน้าท้องระดับโปร",
     musclesEn: "Deep Abs · Hip Flexors",
@@ -406,18 +471,21 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 12,
     unit: "reps",
+    aiSupported: true,
     aiTrackType: "bridge",
+    cameraAngleEn: "Place camera low & side-on to your mat so AI sees hips lift",
+    cameraAngleTh: "วางกล้องต่ำด้านข้างเสื่อเพื่อให้ AI เห็นจังหวะยกสะโพก",
     nameEn: "Glute Bridges",
-    nameTh: "สะพานก้น (ยกสะโพก)",
-    tagEn: "Glute Sculpting & Back Relief",
-    tagTh: "ปั้นสะโพกสวยและลดปวดหลังล่าง",
-    musclesEn: "Glutes · Hamstrings · Lower Back",
-    musclesTh: "สะโพก · ต้นขาหลัง · หลังล่าง",
+    nameTh: "ท่ายกสะโพก (Glute Bridge)",
+    tagEn: "Glute & Core Strength",
+    tagTh: "กระชับสะโพก เสริมความแข็งแรงแกนกลาง",
+    musclesEn: "Glutes · Hamstrings · Core",
+    musclesTh: "สะโพก · ต้นขาหลัง · แกนกลาง",
     sprite: null,
     thumb: null,
     animType: "bonus_bridge",
     phasesEn: ["1. Lie on mat, knees bent · Inhale", "2. Press heels & lift hips gently", "3. Squeeze glutes at top · 1 sec", "4. Lower spine slowly · Exhale"],
-    phasesTh: ["1. นอนหงายชันเข่า · หายใจเข้า", "2. กดส้นเท้าแล้วยกสะโพกขึ้น", "3. บีบก้นค้าง 1 วิ ด้านบน", "4. ค่อยๆ วางสะโพกลงช้าๆ · หายใจออก"],
+    phasesTh: ["1. นอนหงายชันเข่า · หายใจเข้า", "2. กดส้นเท้าแล้วยกสะโพกขึ้น", "3. บีบก้นค้าง 1 วิ ด้านบน", "4. วางสะโพกลงช้าๆ · หายใจออก"],
     stepsEn: [
       "Lie on your back with knees bent and feet flat, hip-width apart.",
       "Press through your heels to lift your hips until thighs and torso form a smooth line.",
@@ -426,7 +494,7 @@ const EXERCISE_GUIDES = {
     stepsTh: [
       "นอนหงายชันเข่า วางเท้าแนบพื้นกว้างเท่าช่วงสะโพก",
       "กดส้นเท้าแล้วยกสะโพกขึ้นจนลำตัวและต้นขาเป็นเส้นตรง",
-      "บีบกล้ามเนื้อสะโพกค้าง 1 วินาที แล้วค่อยๆ วางลงช้าๆ"
+      "บีบกล้ามเนื้อสะโพกค้าง 1 วินาที แล้ววางลงช้าๆ"
     ],
     tipEn: "Keep your ribs soft — lift from your glutes, not by arching your lower back!",
     tipTh: "เน้นออกแรงบีบจากสะโพก ไม่ต้องแอ่นหลังล่างขึ้นสูงเกินไป"
@@ -438,7 +506,7 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 15,
     unit: "reps",
-    aiTrackType: "squat",
+    aiSupported: false,
     nameEn: "Standing Calf Raises",
     nameTh: "เขย่งปลายเท้ากระชับน่อง",
     tagEn: "Sculpted Calves & Ankle Balance",
@@ -470,7 +538,7 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 12,
     unit: "reps",
-    aiTrackType: "march",
+    aiSupported: false,
     nameEn: "Standing Side Leg Lifts",
     nameTh: "กางขาด้านข้างกระชับสะโพก",
     tagEn: "Outer Hip & Graceful Balance",
@@ -502,11 +570,14 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 10,
     unit: "reps",
+    aiSupported: true,
     aiTrackType: "arms_up",
+    cameraAngleEn: "Stand facing the camera with back gently against a wall",
+    cameraAngleTh: "ยืนพิงผนังและหันหน้าเข้าหากล้องเพื่อให้ AI เห็นแขนขึ้นลง",
     nameEn: "Wall Angels",
-    nameTh: "วาดแขนชิดผนังปรับบุคลิกภาพ",
-    tagEn: "Posture & Tight-Shoulder Relief",
-    tagTh: "เปิดอกแก้ไหล่ห่อหลังค่อม",
+    nameTh: "วาดแขนชิดผนังเปิดอก",
+    tagEn: "Chest Opening & Shoulder Mobility",
+    tagTh: "เปิดอก คลายไหล่ตึง",
     musclesEn: "Upper Back · Shoulders · Posture",
     musclesTh: "หลังบน · หัวไหล่ · บุคลิกภาพ",
     sprite: null,
@@ -534,7 +605,10 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 8,
     unit: "reps",
+    aiSupported: true,
     aiTrackType: "push",
+    cameraAngleEn: "Place camera side-on to your chair so AI sees your elbow bend",
+    cameraAngleTh: "วางกล้องด้านข้างเก้าอี้เพื่อให้ AI เห็นมุมงอศอก",
     nameEn: "Chair Tricep Dips",
     nameTh: "บริหารหลังแขนกับเก้าอี้",
     tagEn: "Toned Back of Arms",
@@ -557,7 +631,7 @@ const EXERCISE_GUIDES = {
       "หย่อนตัวลงเบาๆ แล้วดันมือเหยียดแขนขึ้นตรง"
     ],
     tipEn: "Keep hips close to the chair and shoulders down away from your ears.",
-    tipTh: "ให้สะโพกอยู่ใกล้ขอบเก้าอี้และกดไหล่ลง ไม่ห่อไหล่ขึ้นหาหู"
+    tipTh: "ให้สะโพกอยู่ใกล้ขอบเก้าอี้และกดไหล่ลง ไม่ยกไหล่ขึ้นหาหู"
   },
   bonus_arm_circles: {
     bonus: true,
@@ -566,7 +640,10 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 20,
     unit: "sec",
+    aiSupported: true,
     aiTrackType: "hold",
+    cameraAngleEn: "Stand facing the camera for timed arm circles",
+    cameraAngleTh: "ยืนหันหน้าเข้าหากล้องเพื่อจับเวลาหมุนแขน",
     nameEn: "Shoulder Arm Circles",
     nameTh: "หมุนแขนกระชับไหล่และแขน",
     tagEn: "Light Arm Toning & Warm-up",
@@ -598,11 +675,11 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 8,
     unit: "reps",
-    aiTrackType: "hold",
+    aiSupported: false,
     nameEn: "Gentle Bird-Dog Balance",
     nameTh: "ท่าเบิร์ดด็อกทรงตัวเสริมแกนกลาง",
-    tagEn: "Spine-Safe Core & Balance",
-    tagTh: "สร้างสมดุลหลังและหน้าท้องแบบปลอดภัย",
+    tagEn: "Beginner Core & Balance",
+    tagTh: "สร้างสมดุลหลังและหน้าท้อง (เหมาะกับมือใหม่)",
     musclesEn: "Core · Glutes · Back",
     musclesTh: "แกนกลาง · สะโพก · หลัง",
     sprite: null,
@@ -617,11 +694,11 @@ const EXERCISE_GUIDES = {
     ],
     stepsTh: [
       "คุกเข่ามือยันเสื่อ ข้อมือใต้ไหล่ เข่าใต้สะโพก",
-      "ค่อยๆ เหยียดแขนหนึ่งข้างไปด้านหน้าพร้อมขาตรงข้ามไปด้านหลัง",
+      "เหยียดแขนหนึ่งข้างไปด้านหน้าพร้อมขาตรงข้ามไปด้านหลังช้าๆ",
       "ค้างไว้ 2 วินาทีแล้วสลับข้างอย่างช้าๆ"
     ],
-    tipEn: "Great beginner alternative to planks — zero neck strain!",
-    tipTh: "เป็นท่าสร้างแกนกลางที่ดีมากสำหรับมือใหม่ ไม่เมื่อยคอและหลัง"
+    tipEn: "Gentle beginner alternative to planks — take your time with balance!",
+    tipTh: "เหมาะกับมือใหม่ เป็นอีกทางเลือกที่สบายกว่าท่าแพลงก์"
   },
   bonus_standing_march: {
     bonus: true,
@@ -630,7 +707,10 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 16,
     unit: "reps",
+    aiSupported: true,
     aiTrackType: "march",
+    cameraAngleEn: "Stand facing or slightly angled toward camera",
+    cameraAngleTh: "ยืนหันหน้าหรือเฉียงเล็กน้อยเข้าหากล้อง",
     nameEn: "Core Standing March",
     nameTh: "ยืนยกเข่าสูงเกร็งหน้าท้อง",
     tagEn: "Zero-Floor Standing Abs",
@@ -662,7 +742,10 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 15,
     unit: "sec",
+    aiSupported: true,
     aiTrackType: "hold",
+    cameraAngleEn: "Place camera low facing your mat for timed hold",
+    cameraAngleTh: "วางกล้องต่ำหันเข้าหาเสื่อเพื่อจับเวลาค้างท่า",
     nameEn: "Knee Side Plank",
     nameTh: "แพลงก์ตะแคงวางเข่ากระชับเอว",
     tagEn: "Gentle Waist & Obliques",
@@ -694,11 +777,11 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 8,
     unit: "reps",
-    aiTrackType: "hold",
+    aiSupported: false,
     nameEn: "Cat-Cow Spine Stretch",
-    nameTh: "ยืดหลังท่าแมว-วัวคลายตึง",
+    nameTh: "ยืดหลังท่าแมว-วัว",
     tagEn: "Back Mobility & Relaxation",
-    tagTh: "คลายปวดเมื่อยหลังและคอ",
+    tagTh: "เพิ่มความยืดหยุ่นหลัง ผ่อนคลาย",
     musclesEn: "Spine · Neck · Core Mobility",
     musclesTh: "กระดูกสันหลัง · คอ · ความยืดหยุ่น",
     sprite: null,
@@ -726,11 +809,14 @@ const EXERCISE_GUIDES = {
     defaultSets: 3,
     defaultReps: 20,
     unit: "reps",
+    aiSupported: true,
     aiTrackType: "arms_up",
+    cameraAngleEn: "Stand facing the camera so AI sees both arms sweep overhead",
+    cameraAngleTh: "ยืนหันหน้าเข้าหากล้องเพื่อให้ AI เห็นแขนยกขึ้นเหนือศีรษะ",
     nameEn: "Low-Impact Step Jacks",
     nameTh: "ก้าวแตะสลับยกแขน (ไม่กระโดด)",
-    tagEn: "Joint-Friendly Cardio Warm-up",
-    tagTh: "คาร์ดิโอเบิร์นเบาๆ ถนอมข้อเข่า",
+    tagEn: "Low-Impact Cardio Warm-up",
+    tagTh: "คาร์ดิโอแรงกระแทกต่ำ วอร์มอัปเบาๆ",
     musclesEn: "Full Body · Heart Health · Shoulders",
     musclesTh: "ทั้งตัว · หัวใจและหลอดเลือด · ไหล่",
     sprite: null,
@@ -748,8 +834,8 @@ const EXERCISE_GUIDES = {
       "ก้าวเท้าขวาออกด้านข้างพร้อมวาดแขนทั้งสองข้างขึ้นเหนือศีรษะ (ไม่ต้องกระโดด)",
       "ดึงเท้ากลับมาตรงกลางแล้วก้าวสลับไปด้านซ้ายต่อเนื่อง"
     ],
-    tipEn: "Zero knee impact AND super fun to count live with the AI Camera!",
-    tipTh: "ไม่กระแทกเข่าเลย และนับด้วยกล้อง AI ได้สนุกมากๆ!"
+    tipEn: "Low-impact warm-up that is super fun to count live with the AI Camera!",
+    tipTh: "แรงกระแทกต่ำ และนับด้วยกล้อง AI ได้สนุกมากๆ!"
   },
   bonus_child_pose: {
     bonus: true,
@@ -758,7 +844,10 @@ const EXERCISE_GUIDES = {
     defaultSets: 2,
     defaultReps: 30,
     unit: "sec",
+    aiSupported: true,
     aiTrackType: "hold",
+    cameraAngleEn: "Place camera low beside your mat for timed recovery hold",
+    cameraAngleTh: "วางกล้องต่ำข้างเสื่อเพื่อจับเวลาท่าผ่อนคลาย",
     nameEn: "Child's Pose Recovery",
     nameTh: "ท่าเด็กหมอบผ่อนคลาย",
     tagEn: "Deep Calm Cool-Down",
