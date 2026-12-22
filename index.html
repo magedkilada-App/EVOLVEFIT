@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
   <script src="exercises.js"></script>
   <script src="camera-coach.js"></script>
   <style>
@@ -1549,6 +1549,10 @@
               <button class="btn-secondary" onclick="copyBackupCode()">Copy Backup Code</button>
               <button class="btn-outline" onclick="restoreBackupCode()">Restore Code</button>
             </div>
+            <div id="backupManualCopyBox" class="copy-fallback-box hidden">
+              <div class="muted" style="font-size:11px; margin-bottom:4px;">Tap &amp; hold to copy backup code manually · แตะค้างเพื่อคัดลอกโค้ด:</div>
+              <input type="text" id="backupManualCopyInput" readonly onclick="this.select()" />
+            </div>
           </details>
         </div>
       </div>
@@ -1957,7 +1961,7 @@
     };
 
     const DIRECTIONS = [
-      { id: "intensity", title: "🔥 Push Intensity", desc: "Upgrade movement tiers faster with lower reps and higher challenge." },
+      { id: "intensity", title: "🔥 Strength Focus", desc: "Focus on clean strength form and aim for the top of your rep range to earn your next tier." },
       { id: "endurance", title: "⚡ Build Endurance", desc: "Add reps and sets to build stamina and muscular tone." },
       { id: "mobility", title: "🧘‍♀️ Shift Focus: Mobility & Core", desc: "Emphasize control, posture, and core stability while maintaining strength." },
       { id: "steady", title: "🌿 Stay Steady", desc: "Keep the current routine comfortable and consistent for another week." }
@@ -2038,9 +2042,106 @@
       return new TextDecoder().decode(bytes);
     }
 
+    function isWatchSummary(text) {
+      return typeof text === "string" && /^apple watch/i.test(text.trim());
+    }
+
+    function getPublicHistorySummary(h) {
+      if (!h) return "Adaptive Session";
+      if (isWatchSummary(h.summary) || isWatchSummary(h.sharedSummary)) {
+        return "Apple Watch Workout";
+      }
+      return h.sharedSummary || h.summary || "Adaptive Session";
+    }
+
+    function sanitizeStateObject(rawObj) {
+      const base = getDefaultState();
+      const s = { ...base, ...(rawObj && typeof rawObj === "object" ? rawObj : {}) };
+      if (!s.profileId || typeof s.profileId !== "string" || s.profileId.length < 12) s.profileId = generateId();
+      if (!s.editToken || typeof s.editToken !== "string" || s.editToken.length < 16) s.editToken = generateEditToken();
+      s.displayName = typeof s.displayName === "string" ? s.displayName.slice(0, 60) : "Athlete";
+      s.langMode = ["both", "th", "en"].includes(s.langMode) ? s.langMode : "both";
+      s.focus = typeof s.focus === "string" && s.focus.trim() ? s.focus.slice(0, 80) : "Beginner Foundations";
+      s.directionId = ["intensity", "endurance", "mobility", "steady"].includes(s.directionId) ? s.directionId : "steady";
+      s.totalSessions = Math.max(0, Math.min(100000, Math.floor(Number(s.totalSessions) || 0)));
+      s.xp = Math.max(0, Math.min(1000000, Math.floor(Number(s.xp) || 0)));
+      s.easyStreak = Math.max(0, Math.min(100, Math.floor(Number(s.easyStreak) || 0)));
+      s.hardStreak = Math.max(0, Math.min(100, Math.floor(Number(s.hardStreak) || 0)));
+      s.strongCount = Math.max(0, Math.min(100, Math.floor(Number(s.strongCount) || 0)));
+      s.setsCount = Math.max(1, Math.min(6, Math.floor(Number(s.setsCount) || 3)));
+      s.shareEnabled = !!s.shareEnabled;
+      s.pendingUpload = !!s.pendingUpload;
+      s.updatedAt = (typeof s.updatedAt === "string" && !isNaN(Date.parse(s.updatedAt))) ? s.updatedAt : "";
+
+      const rawTiers = (s.tiers && typeof s.tiers === "object") ? s.tiers : {};
+      const rawReps = (s.reps && typeof s.reps === "object") ? s.reps : {};
+      const rawToday = (s.todaySets && typeof s.todaySets === "object") ? s.todaySets : {};
+      s.tiers = {};
+      s.reps = {};
+      s.todaySets = {};
+      Object.keys(SKILL_TREES).forEach(k => {
+        const tier = Math.max(0, Math.min(3, Math.floor(Number(rawTiers[k]) || 0)));
+        s.tiers[k] = tier;
+        const unit = getExerciseUnit(k, tier);
+        const defVal = unit === "sec" ? 15 : 8;
+        const minVal = unit === "sec" ? 10 : 6;
+        const maxVal = unit === "sec" ? 45 : 20;
+        const parsedRep = Number(rawReps[k]);
+        s.reps[k] = Number.isFinite(parsedRep) ? Math.max(minVal, Math.min(maxVal, Math.floor(parsedRep))) : defVal;
+        const prevArr = Array.isArray(rawToday[k]) ? rawToday[k] : [];
+        s.todaySets[k] = Array.from({ length: s.setsCount }, (_, i) => !!prevArr[i]);
+      });
+
+      s.demosWatched = Array.isArray(s.demosWatched)
+        ? s.demosWatched.filter(k => typeof k === "string" && !!EXERCISE_GUIDES[k]).slice(0, 40)
+        : [];
+      s.customExercises = Array.isArray(s.customExercises)
+        ? [...new Set(s.customExercises.filter(k => typeof k === "string" && EXERCISE_GUIDES[k] && EXERCISE_GUIDES[k].bonus))].slice(0, 20)
+        : [];
+      const rawCustomSets = (s.customSets && typeof s.customSets === "object") ? s.customSets : {};
+      s.customSets = {};
+      s.customExercises.forEach(k => {
+        const len = (EXERCISE_GUIDES[k] && EXERCISE_GUIDES[k].defaultSets) || 3;
+        const prev = Array.isArray(rawCustomSets[k]) ? rawCustomSets[k] : [];
+        s.customSets[k] = Array.from({ length: len }, (_, i) => !!prev[i]);
+      });
+      s.xpAwardedSets = (s.xpAwardedSets && typeof s.xpAwardedSets === "object") ? s.xpAwardedSets : {};
+      s.watchChecklist = Array.isArray(s.watchChecklist)
+        ? Array.from({ length: 4 }, (_, i) => !!s.watchChecklist[i])
+        : [false, false, false, false];
+      const rp = (s.privacy && typeof s.privacy === "object") ? s.privacy : {};
+      s.privacy = {
+        streak: typeof rp.streak === "boolean" ? rp.streak : true,
+        tiers: typeof rp.tiers === "boolean" ? rp.tiers : true,
+        focus: typeof rp.focus === "boolean" ? rp.focus : true,
+        history: typeof rp.history === "boolean" ? rp.history : true
+      };
+      s.history = Array.isArray(s.history) ? s.history.slice(0, 30).map(h => {
+        if (!h || typeof h !== "object") return null;
+        const pubSum = getPublicHistorySummary(h);
+        return {
+          createdAt: typeof h.createdAt === "string" ? h.createdAt.slice(0, 40) : "",
+          localDate: typeof h.localDate === "string" ? h.localDate.slice(0, 20) : "",
+          date: typeof h.date === "string" ? h.date.slice(0, 40) : "",
+          summary: typeof h.summary === "string" ? h.summary.slice(0, 140) : pubSum,
+          sharedSummary: pubSum.slice(0, 140),
+          effort: typeof h.effort === "string" ? h.effort.slice(0, 40) : "",
+          bodyFeel: typeof h.bodyFeel === "string" ? h.bodyFeel.slice(0, 40) : "",
+          adjustment: typeof h.adjustment === "string" ? h.adjustment.slice(0, 180) : ""
+        };
+      }).filter(Boolean) : [];
+      s.cheers = Array.isArray(s.cheers)
+        ? s.cheers.filter(c => c && c.id !== "c1" && c.id !== "c2")
+        : [];
+      s.streak = getWeeklySessionsCount(s.history);
+      return s;
+    }
+
     function buildSyncableAppState() {
+      // Item B: Never put raw Apple Watch notes (heart rate/kcal) into cloud app_state; keep them device-only
       return {
         v: 2,
+        updatedAt: state.updatedAt || new Date().toISOString(),
         displayName: state.displayName,
         langMode: state.langMode,
         focus: state.focus,
@@ -2061,15 +2162,19 @@
         watchChecklist: state.watchChecklist || [false, false, false, false],
         shareEnabled: !!state.shareEnabled,
         privacy: state.privacy,
-        history: (state.history || []).slice(0, 15).map(h => ({
-          createdAt: h.createdAt || "",
-          localDate: h.localDate || "",
-          date: h.date || "",
-          summary: h.summary || "Adaptive Session",
-          effort: h.effort || "",
-          bodyFeel: h.bodyFeel || "",
-          adjustment: h.adjustment || ""
-        }))
+        history: (state.history || []).slice(0, 15).map(h => {
+          const safeSum = getPublicHistorySummary(h);
+          return {
+            createdAt: h.createdAt || "",
+            localDate: h.localDate || "",
+            date: h.date || "",
+            summary: safeSum,
+            sharedSummary: safeSum,
+            effort: h.effort || "",
+            bodyFeel: h.bodyFeel || "",
+            adjustment: h.adjustment || ""
+          };
+        })
       };
     }
 
@@ -2089,6 +2194,8 @@
       return {
         profileId: generateId(),
         editToken: generateEditToken(),
+        updatedAt: "",
+        pendingUpload: false,
         displayName: "Athlete",
         langMode: "both", // "both" | "th" | "en"
         focus: "Beginner Foundations",
@@ -2130,6 +2237,8 @@
     let supporterPollTimer = null;
     let displayNameSyncTimer = null;
     let isSubmittingCheckIn = false;
+    let initialCloudPullSucceeded = false;
+    let pullInFlight = false;
     let activeSupporterShareId = null;
     let activeSupporterIsPreview = false;
     let supporterCheers = [];
@@ -2144,24 +2253,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("evolvefit_state_v2");
         if (raw) {
-          const parsed = { ...getDefaultState(), ...JSON.parse(raw) };
-          if (!parsed.profileId || parsed.profileId.length < 12) parsed.profileId = generateId();
-          if (!parsed.editToken || parsed.editToken.length < 16) parsed.editToken = generateEditToken();
-          if (!Array.isArray(parsed.demosWatched)) parsed.demosWatched = [];
-          if (!Array.isArray(parsed.customExercises)) parsed.customExercises = [];
-          if (!parsed.customSets || typeof parsed.customSets !== "object") parsed.customSets = {};
-          if (!parsed.xpAwardedSets || typeof parsed.xpAwardedSets !== "object") parsed.xpAwardedSets = {};
-          if (typeof parsed.xp !== "number") parsed.xp = 0;
-          if (typeof parsed.hardStreak !== "number") parsed.hardStreak = 0;
-          if (!parsed.langMode) parsed.langMode = "both";
-          // Remove old sample cheers if present from earlier version
-          if (Array.isArray(parsed.cheers)) {
-            parsed.cheers = parsed.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
-          } else {
-            parsed.cheers = [];
-          }
-          parsed.streak = getWeeklySessionsCount(parsed.history || []);
-          return parsed;
+          return sanitizeStateObject(JSON.parse(raw));
         }
       } catch (e) {}
       return getDefaultState();
@@ -2187,24 +2279,121 @@
       lbl.textContent = synced ? (live ? "Cloud Live" : "Cloud Synced") : "Local Mode";
     }
 
+    function markStateChanged() {
+      state.updatedAt = new Date().toISOString();
+      state.pendingUpload = true;
+    }
+
     function saveState() {
+      markStateChanged();
       saveLocalState();
       syncProfileToSupabase();
     }
 
+    function buildStateFromCloudRow(cloudData, id, token) {
+      const cloudApp = (cloudData && cloudData.app_state && typeof cloudData.app_state === "object") ? cloudData.app_state : {};
+      const cloudTs = cloudApp.updatedAt || cloudData.state_updated_at || cloudData.updated_at || "";
+      return sanitizeStateObject({
+        ...cloudApp,
+        profileId: id,
+        editToken: token,
+        updatedAt: cloudTs,
+        pendingUpload: false,
+        displayName: cloudData.display_name || cloudApp.displayName || "Athlete",
+        focus: cloudData.focus || cloudApp.focus || "Beginner Foundations",
+        totalSessions: typeof cloudData.total_sessions === "number" ? cloudData.total_sessions : (cloudApp.totalSessions || 0),
+        tiers: cloudData.tiers || cloudApp.tiers,
+        shareEnabled: typeof cloudData.share_enabled === "boolean" ? cloudData.share_enabled : !!cloudApp.shareEnabled,
+        privacy: cloudData.privacy || cloudApp.privacy,
+        history: Array.isArray(cloudApp.history) && cloudApp.history.length
+          ? cloudApp.history
+          : (Array.isArray(cloudData.recent_history) ? cloudData.recent_history : []),
+        cheers: state.cheers || []
+      });
+    }
+
+    // Item A: Always pull cloud state BEFORE uploading on startup and when returning to the app
+    async function pullOwnerStateFromCloud({ allowUploadIfNeeded = true } = {}) {
+      if (!supabaseClient || pullInFlight || activeSupporterShareId) return { ok: false, found: false };
+      pullInFlight = true;
+      try {
+        const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_state", {
+          p_profile_id: state.profileId,
+          p_edit_token: state.editToken
+        });
+        if (error || !data) {
+          setSyncIndicator(false);
+          return { ok: false, found: false };
+        }
+        initialCloudPullSucceeded = true;
+
+        if (!data.valid) {
+          // Brand-new profile not yet in cloud: only upload if local has changes or needs initial registration
+          if (allowUploadIfNeeded && (state.pendingUpload || state.totalSessions > 0 || state.shareEnabled)) {
+            await syncProfileToSupabase();
+          } else {
+            setSyncIndicator(true, !!ownerPollTimer);
+          }
+          return { ok: true, found: false };
+        }
+
+        const cloudState = buildStateFromCloudRow(data, state.profileId, state.editToken);
+        const cloudMs = Date.parse(cloudState.updatedAt || data.state_updated_at || data.updated_at || "") || 0;
+        const localMs = Date.parse(state.updatedAt || "") || 0;
+        const localHasPending = !!state.pendingUpload;
+
+        if (!localHasPending) {
+          if (cloudMs >= localMs || cloudState.totalSessions > state.totalSessions || cloudState.shareEnabled !== state.shareEnabled) {
+            state = cloudState;
+            saveLocalState();
+            renderAll();
+          }
+          setSyncIndicator(true, !!ownerPollTimer);
+          return { ok: true, found: true };
+        }
+
+        // Both local (pendingUpload) and cloud exist: keep newer progress, AND keep sharing OFF if either turned it off
+        const reconciledShare = Boolean(state.shareEnabled) && Boolean(cloudState.shareEnabled);
+        if (cloudMs > localMs) {
+          state = { ...cloudState, shareEnabled: reconciledShare, pendingUpload: reconciledShare !== cloudState.shareEnabled };
+        } else {
+          state.shareEnabled = reconciledShare;
+        }
+        saveLocalState();
+        renderAll();
+        if (allowUploadIfNeeded && state.pendingUpload) {
+          await syncProfileToSupabase();
+        } else {
+          setSyncIndicator(true, !!ownerPollTimer);
+        }
+        return { ok: true, found: true };
+      } catch (e) {
+        setSyncIndicator(false);
+        return { ok: false, found: false };
+      } finally {
+        pullInFlight = false;
+      }
+    }
+
     async function syncProfileToSupabase() {
       if (!supabaseClient) return false;
+      // Item A: If initial cloud read has not succeeded yet, pull & reconcile first before ever uploading
+      if (!initialCloudPullSucceeded && !pullInFlight && !activeSupporterShareId) {
+        const pre = await pullOwnerStateFromCloud({ allowUploadIfNeeded: false });
+        if (!pre.ok) return false;
+      }
       try {
         const weeklyCount = getWeeklySessionsCount();
         state.streak = weeklyCount;
+        // Item B: Public history NEVER includes raw Apple Watch details, bodyFeel ("Something Hurt"), or adjustment
         const safePublicHistory = (state.history || []).slice(0, 10).map(h => ({
           createdAt: h.createdAt || "",
           localDate: h.localDate || "",
           date: h.date || "",
-          summary: h.sharedSummary || h.summary || "Adaptive Session",
+          summary: getPublicHistorySummary(h),
           effort: h.effort || "",
-          bodyFeel: h.bodyFeel || "",
-          adjustment: h.adjustment || ""
+          bodyFeel: "",
+          adjustment: ""
         }));
         const { error } = await supabaseClient.rpc("upsert_evolvefit_profile", {
           p_id: state.profileId,
@@ -2224,6 +2413,8 @@
           setSyncIndicator(false);
           return false;
         }
+        state.pendingUpload = false;
+        saveLocalState();
         setSyncIndicator(true, !!ownerPollTimer);
         return true;
       } catch (e) {
@@ -2320,7 +2511,7 @@
       });
       if (tab === "share") {
         state.cheers.forEach(c => c.unread = false);
-        saveState();
+        saveLocalState();
         updateUnreadBadge();
         renderShareTab();
       }
@@ -3222,24 +3413,19 @@
       // Must-Fix #4: Raise reps OR tier (never both), cap reps, step tier down on repeated hard/hurt
       const MIN_REP = 6, MAX_REP = 15, MIN_SEC = 10, MAX_SEC = 45;
       if (selectedFeel === "hurt") {
+        // Small Fix #1: Immediately step down 1 tier on any exercise above Tier 1; reduce reps at Tier 1
         state.easyStreak = 0;
         state.hardStreak = (state.hardStreak || 0) + 1;
         Object.keys(state.reps).forEach(k => {
-          const unit = getExerciseUnit(k, state.tiers[k]);
-          if (unit === "sec") {
-            if (state.reps[k] <= MIN_SEC && state.tiers[k] > 0) {
-              state.tiers[k] -= 1;
-              state.reps[k] = getExerciseUnit(k, state.tiers[k]) === "sec" ? 15 : 8;
-            } else {
-              state.reps[k] = Math.max(MIN_SEC, state.reps[k] - 5);
-            }
+          if (state.tiers[k] > 0) {
+            state.tiers[k] -= 1;
+            const newUnit = getExerciseUnit(k, state.tiers[k]);
+            state.reps[k] = newUnit === "sec" ? 15 : 8;
           } else {
-            if (state.reps[k] <= MIN_REP && state.tiers[k] > 0) {
-              state.tiers[k] -= 1;
-              state.reps[k] = 8;
-            } else {
-              state.reps[k] = Math.max(MIN_REP, state.reps[k] - 2);
-            }
+            const unit = getExerciseUnit(k, 0);
+            state.reps[k] = unit === "sec"
+              ? Math.max(MIN_SEC, state.reps[k] - 5)
+              : Math.max(MIN_REP, state.reps[k] - 2);
           }
         });
       } else if (selectedEffort === "hard" || selectedFeel === "tired") {
@@ -3325,6 +3511,7 @@
 
       // Save locally & close modal immediately before background network sync (Must-Fix #5)
       addXp(50);
+      markStateChanged();
       saveLocalState();
       stopRestTimer();
       closeModal("checkInModal");
@@ -3494,16 +3681,17 @@
       }
     }
 
-    // Must-Fix #3: UTF-8 full-state backup code (no local photo) + pull-first restore
+    // Must-Fix #3 + Item A + Small Fixes #4 & #5: UTF-8 full-state backup code (no local photo) + newest-wins restore
     function copyBackupCode() {
       const payload = {
         v: 2,
+        updatedAt: state.updatedAt || new Date().toISOString(),
         id: state.profileId,
         token: state.editToken,
         state: buildSyncableAppState()
       };
       const code = utf8ToBase64(JSON.stringify(payload));
-      copyText(code, "Private backup code copied! Keep it secret.");
+      copyText(code, "Private backup code copied! Keep it secret.", "backupManualCopyBox", "backupManualCopyInput");
     }
 
     async function restoreBackupCode() {
@@ -3511,16 +3699,18 @@
       if (!raw) return;
       try {
         const parsed = JSON.parse(base64ToUtf8(raw.trim()));
-        if (!parsed.id || !parsed.token || parsed.id.length < 12 || parsed.token.length < 16) {
+        if (!parsed.id || !parsed.token || typeof parsed.id !== "string" || typeof parsed.token !== "string" || parsed.id.length < 12 || parsed.token.length < 16) {
           throw new Error("Invalid backup code");
         }
         const newId = parsed.id;
         const newToken = parsed.token;
         const embeddedState = parsed.state && typeof parsed.state === "object" ? parsed.state : null;
+        const codeTs = (embeddedState && embeddedState.updatedAt) || parsed.updatedAt || "";
+        const codeMs = Date.parse(codeTs) || 0;
 
-        // Pull authoritative cloud state FIRST before ever uploading (never overwrite cloud or flip sharing on!)
+        // Pull cloud state FIRST before ever uploading
         let cloudData = null;
-        let cloudChecked = false;
+        let cloudReachable = false;
         if (supabaseClient) {
           try {
             const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_state", {
@@ -3528,7 +3718,7 @@
               p_edit_token: newToken
             });
             if (!error && data) {
-              cloudChecked = true;
+              cloudReachable = true;
               if (data.valid) {
                 cloudData = data;
               } else if (!embeddedState) {
@@ -3539,38 +3729,46 @@
           } catch (e) {}
         }
 
-        const base = getDefaultState();
-        let merged = { ...base, profileId: newId, editToken: newToken };
+        const codeCandidate = embeddedState
+          ? sanitizeStateObject({ ...embeddedState, profileId: newId, editToken: newToken, updatedAt: codeTs })
+          : null;
+        const cloudCandidate = cloudData && cloudData.valid
+          ? buildStateFromCloudRow(cloudData, newId, newToken)
+          : null;
+        const cloudMs = cloudCandidate ? (Date.parse(cloudCandidate.updatedAt || "") || 0) : 0;
 
-        if (embeddedState) {
-          merged = { ...merged, ...embeddedState, profileId: newId, editToken: newToken };
-        }
-        if (cloudData && cloudData.valid) {
-          const cloudAppState = (cloudData.app_state && typeof cloudData.app_state === "object") ? cloudData.app_state : {};
-          merged = {
-            ...merged,
-            ...cloudAppState,
-            profileId: newId,
-            editToken: newToken,
-            displayName: cloudData.display_name || cloudAppState.displayName || merged.displayName,
-            focus: cloudData.focus || cloudAppState.focus || merged.focus,
-            totalSessions: typeof cloudData.total_sessions === "number" ? cloudData.total_sessions : merged.totalSessions,
-            tiers: cloudData.tiers || merged.tiers,
-            shareEnabled: typeof cloudData.share_enabled === "boolean" ? cloudData.share_enabled : merged.shareEnabled,
-            privacy: cloudData.privacy || merged.privacy,
-            history: Array.isArray(cloudAppState.history) && cloudAppState.history.length
-              ? cloudAppState.history
-              : (Array.isArray(cloudData.recent_history) ? cloudData.recent_history : merged.history)
-          };
+        let chosen = null;
+        let shouldUpload = false;
+        if (codeCandidate && cloudCandidate) {
+          // Item A: Choose the newer of backup code vs. cloud; if equal, prefer more sessions and keep sharing OFF if either turned it off
+          if (codeMs > cloudMs || (codeMs === 0 && cloudMs === 0 && codeCandidate.totalSessions > cloudCandidate.totalSessions)) {
+            chosen = { ...codeCandidate, pendingUpload: true };
+            shouldUpload = true;
+          } else {
+            chosen = { ...cloudCandidate, pendingUpload: false };
+            if (codeMs === cloudMs) {
+              chosen.shareEnabled = Boolean(codeCandidate.shareEnabled) && Boolean(cloudCandidate.shareEnabled);
+              if (chosen.shareEnabled !== cloudCandidate.shareEnabled) {
+                chosen.pendingUpload = true;
+                shouldUpload = true;
+              }
+            }
+          }
+        } else if (cloudCandidate) {
+          chosen = { ...cloudCandidate, pendingUpload: false };
+        } else if (codeCandidate) {
+          chosen = { ...codeCandidate, pendingUpload: true };
+          shouldUpload = true;
+        } else {
+          showToast("Backup code could not be restored.");
+          return;
         }
 
-        merged.streak = getWeeklySessionsCount(merged.history || []);
-        state = merged;
+        state = sanitizeStateObject(chosen);
         saveLocalState();
 
-        // Sync back only if cloud had no saved record yet (e.g., offline-created v2 backup)
-        let syncedOk = !!cloudData;
-        if (!cloudData && supabaseClient) {
+        let syncedOk = !!cloudCandidate && !shouldUpload;
+        if (shouldUpload && supabaseClient) {
           syncedOk = await syncProfileToSupabase();
         }
         await fetchSupabaseCheers(false);
@@ -3579,9 +3777,9 @@
 
         if (syncedOk) {
           showToast("✅ Profile restored and synced!");
-        } else if (embeddedState) {
-          showToast("✅ Profile restored locally (offline — will sync when online).");
-        } else if (cloudChecked) {
+        } else if (codeCandidate) {
+          showToast("✅ Profile restored locally (will sync when online).");
+        } else if (cloudReachable) {
           showToast("Backup code was rejected by the server.");
         }
       } catch (e) {
@@ -3714,6 +3912,7 @@
     function updateDisplayName(val) {
       // Allow clearing freely and debounce cloud sync instead of sending 1 RPC per keystroke
       state.displayName = val;
+      markStateChanged();
       saveLocalState();
       renderTodayTab();
       renderShareTab();
@@ -3742,11 +3941,12 @@
       return `${getBaseUrl()}?share=${encodeURIComponent(state.profileId)}`;
     }
 
-    // Must-Fix #9: Copy synchronously inside tap gesture BEFORE network sync
+    // Must-Fix #9 + Small Fix #3: Copy synchronously inside tap gesture BEFORE network sync, and always announce if sharing turned on
     function copyShareLink() {
       let enabledMsg = "Live Cheer Link copied!";
       if (!state.shareEnabled) {
         state.shareEnabled = true;
+        markStateChanged();
         saveLocalState();
         renderShareTab();
         enabledMsg = "Sharing turned on & Cheer Link copied!";
@@ -3757,15 +3957,18 @@
     }
 
     function copyLineUpdate() {
+      let msgToast = "Copied LINE / WhatsApp message!";
       if (!state.shareEnabled) {
         state.shareEnabled = true;
+        markStateChanged();
         saveLocalState();
         renderShareTab();
+        msgToast = "Sharing turned on & LINE / WhatsApp message copied!";
       }
       const nameShown = state.displayName.trim() || "Athlete";
       const weeklyCount = getWeeklySessionsCount();
       const msg = `🌿 ${nameShown}'s EvolveFit Update!\n🔥 ${weeklyCount} sessions this week (${state.totalSessions} total)\n🎯 Focus: ${state.focus}\nมาดูความคืบหน้าและส่งกำลังใจให้กันได้ที่นี่เลย:\n${getShareUrl()}`;
-      copyText(msg, "Copied LINE / WhatsApp message!");
+      copyText(msg, msgToast);
       syncProfileToSupabase();
     }
 
@@ -4002,9 +4205,12 @@
       if (supabaseClient) {
         if (btn) btn.disabled = true;
         try {
+          let turnedSharingOn = false;
           if (activeSupporterIsPreview) {
             if (!state.shareEnabled) {
               state.shareEnabled = true;
+              turnedSharingOn = true;
+              markStateChanged();
               saveLocalState();
             }
             await syncProfileToSupabase();
@@ -4037,7 +4243,7 @@
             updateUnreadBadge();
           }
           document.getElementById("supporterMsg").value = "";
-          showToast("Live cheer sent! 💐");
+          showToast(turnedSharingOn ? "Sharing turned on & live cheer sent! 💐" : "Live cheer sent! 💐");
           return;
         } catch (e) {
           if (btn) btn.disabled = false;
@@ -4068,9 +4274,9 @@
       updateUnreadBadge();
     }
 
-    function showManualCopyFallback(text) {
-      const box = document.getElementById("manualCopyBox");
-      const inp = document.getElementById("manualCopyInput");
+    function showManualCopyFallback(text, boxId = "manualCopyBox", inputId = "manualCopyInput") {
+      const box = document.getElementById(boxId);
+      const inp = document.getElementById(inputId);
       if (box && inp) {
         inp.value = text;
         box.classList.remove("hidden");
@@ -4080,22 +4286,22 @@
       showToast("Could not copy automatically — tap the box below to copy manually.");
     }
 
-    // Must-Fix #9: Show success toast ONLY when copy actually succeeded
-    function copyText(text, successMsg) {
+    // Must-Fix #9 + Small Fix #4: Show success toast ONLY when copy succeeded; show fallback on active tab
+    function copyText(text, successMsg, boxId = "manualCopyBox", inputId = "manualCopyInput") {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => {
-            const box = document.getElementById("manualCopyBox");
+            const box = document.getElementById(boxId);
             if (box) box.classList.add("hidden");
             showToast(successMsg);
           })
-          .catch(() => fallbackCopy(text, successMsg));
+          .catch(() => fallbackCopy(text, successMsg, boxId, inputId));
       } else {
-        fallbackCopy(text, successMsg);
+        fallbackCopy(text, successMsg, boxId, inputId);
       }
     }
 
-    function fallbackCopy(text, successMsg) {
+    function fallbackCopy(text, successMsg, boxId = "manualCopyBox", inputId = "manualCopyInput") {
       let ok = false;
       try {
         const ta = document.createElement("textarea");
@@ -4112,11 +4318,11 @@
         ok = false;
       }
       if (ok) {
-        const box = document.getElementById("manualCopyBox");
+        const box = document.getElementById(boxId);
         if (box) box.classList.add("hidden");
         showToast(successMsg);
       } else {
-        showManualCopyFallback(text);
+        showManualCopyFallback(text, boxId, inputId);
       }
     }
 
@@ -4128,6 +4334,13 @@
       updateUnreadBadge();
     }
 
+    // Item A: Re-pull cloud state whenever user returns to the app on iPhone/iPad
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !activeSupporterShareId) {
+        pullOwnerStateFromCloud({ allowUploadIfNeeded: true });
+      }
+    });
+
     // INIT
     (async function init() {
       renderAll();
@@ -4136,9 +4349,12 @@
       if (shareId) {
         await openSupporterView(false, shareId);
       } else {
-        await syncProfileToSupabase();
-        await fetchSupabaseCheers();
-        subscribeOwnerCheers();
+        // Item A: ALWAYS read cloud state FIRST before any upload (never overwrite newer device or flip sharing on)
+        const pulled = await pullOwnerStateFromCloud({ allowUploadIfNeeded: true });
+        if (pulled.ok) {
+          await fetchSupabaseCheers(false);
+          subscribeOwnerCheers();
+        }
       }
     })();
   </script>

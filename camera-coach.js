@@ -539,7 +539,8 @@ const CameraCoach = (() => {
         audio: false
       });
 
-      // Must-Fix #8: check if user closed or restarted while waiting for camera permission
+      // Small Fix #2: if this start was superseded or closed, stop ONLY its own stream
+      // (never call stop(), which would cancel a newer reopened session!)
       if (myToken !== activeSessionToken) {
         stopStreamTracks(localStream);
         return;
@@ -550,14 +551,16 @@ const CameraCoach = (() => {
       await video.play();
 
       if (myToken !== activeSessionToken) {
-        stop();
+        stopStreamTracks(localStream);
+        if (stream === localStream) stream = null;
         return;
       }
 
       await ensureLandmarker(statusCb);
 
       if (myToken !== activeSessionToken) {
-        stop();
+        stopStreamTracks(localStream);
+        if (stream === localStream) stream = null;
         return;
       }
 
@@ -568,10 +571,16 @@ const CameraCoach = (() => {
       rafId = requestAnimationFrame(loop);
     } catch (err) {
       stopStreamTracks(localStream);
-      stop();
+      if (myToken === activeSessionToken) {
+        stop();
+      } else if (stream === localStream) {
+        stream = null;
+      }
       throw err;
     } finally {
-      isOpening = false;
+      if (myToken === activeSessionToken) {
+        isOpening = false;
+      }
     }
   }
 
