@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="exercises.js"></script>
   <style>
     :root {
       --bg: #f6f8f7;
@@ -807,10 +808,233 @@
     .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
     .row-gap > * { flex: 1; }
     .muted { color: var(--text-muted); font-size: 13px; }
+
+    /* Language Pill & Top Nav (iPad) */
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .lang-toggle {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+    .ipad-nav { display: none; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: 14px; }
+    .ipad-nav .nav-btn { flex-direction: row; padding: 8px 14px; font-size: 13px; gap: 6px; }
+    .ipad-nav .badge { position: static; margin-left: 2px; }
+
+    /* Exercise Cards with Living Animated Coach Thumbnails */
+    .ex-card-row { display: flex; gap: 12px; align-items: center; margin-bottom: 11px; }
+    .ex-thumb-btn {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #e7f4ef, #f3ede4);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 12px rgba(22, 34, 29, 0.08);
+    }
+    .ex-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ex-thumb-play {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(22, 34, 29, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .ex-thumb-fallback {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--primary-dark); font-size: 24px; font-weight: 800;
+    }
+    .ex-info { flex: 1; min-width: 0; }
+    .ex-name-th { font-size: 13px; font-weight: 600; color: var(--primary-dark); margin-top: 1px; }
+    .ex-tag { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .ex-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .demo-btn {
+      background: var(--accent-light);
+      color: #b85319;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* XP Progress Bar & Badges */
+    .xp-strip {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .xp-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .xp-track { height: 7px; background: rgba(255, 255, 255, 0.24); border-radius: 999px; overflow: hidden; }
+    .xp-fill { height: 100%; background: #ffe082; border-radius: 999px; transition: width 0.35s ease; }
+
+    .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .badge-tile {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      opacity: 0.48;
+      border: 1.5px solid transparent;
+    }
+    .badge-tile.earned {
+      opacity: 1;
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .badge-icon { font-size: 22px; display: block; margin-bottom: 3px; }
+    .badge-name { font-size: 11px; font-weight: 800; color: var(--text); display: block; }
+    .badge-sub { font-size: 10px; color: var(--text-muted); }
+
+    /* Interactive Tier Nodes (clickable to preview demo!) */
+    .tier-node { cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    .tier-node:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    /* Rest Timer Floating Bar */
+    .rest-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #16221d;
+      color: #fff;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(22, 34, 29, 0.22);
+    }
+    .rest-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #7ef0c5; }
+    .rest-actions { display: flex; gap: 6px; }
+    .rest-actions button {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+
+    /* Interactive Animated Video Coach Modal */
+    .coach-sheet { max-width: 520px; }
+    .coach-layout { display: flex; flex-direction: column; gap: 14px; }
+    .coach-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ece6dc;
+      border: 1.5px solid var(--border);
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+    #coachCanvas { width: 100%; height: 100%; display: block; }
+    .coach-phase-banner {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(22, 34, 29, 0.84);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      text-align: center;
+    }
+    .coach-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .coach-controls button { flex: 1; min-width: 72px; }
+    .phase-dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .phase-dot {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+    }
+    .phase-dot.active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+    .coach-steps { margin: 8px 0 10px; padding-left: 18px; font-size: 13.5px; }
+    .coach-steps li { margin-bottom: 7px; }
+    .coach-tip {
+      background: var(--accent-light);
+      color: #8f3f12;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 250;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* iPad & Tablet Responsive Layout (>= 768px) */
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+      .app-shell { max-width: 1040px; padding: 22px 24px 36px; }
+      .bottom-nav { display: none !important; }
+      .ipad-nav { display: flex; }
+      .today-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .today-left { position: sticky; top: 18px; }
+      #workoutList {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      #workoutList .ex-card { margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; }
+      .progress-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .share-grid, .watch-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .modal-backdrop { align-items: center; }
+      .coach-sheet { max-width: 820px; }
+      .coach-layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+  <canvas id="confettiCanvas"></canvas>
 
   <!-- MAIN APP VIEW -->
   <div id="mainApp" class="app-shell">
@@ -825,82 +1049,132 @@
           </div>
         </div>
       </div>
-      <button class="btn-chip" onclick="openDirectionModal()">Choose Direction</button>
+
+      <nav class="ipad-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">🏋️‍♀️ Today</button>
+        <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">🌱 Progress</button>
+        <button class="nav-btn thai" data-tab="watch" onclick="switchTab('watch')">⌚ Watch (ไทย)</button>
+        <button class="nav-btn" data-tab="share" onclick="switchTab('share')">💌 Share <span id="unreadBadgeIpad" class="badge hidden">0</span></button>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="langToggleBtn" class="lang-toggle thai" onclick="cycleLangMode()">EN + ไทย</button>
+        <button class="btn-chip" onclick="openDirectionModal()">Direction</button>
+      </div>
     </header>
 
     <!-- TAB 1: TODAY -->
     <section id="tab-today">
-      <div class="card hero-card">
-        <div class="hero-top">
-          <div>
-            <span id="heroFocusBadge" class="focus-badge">Focus: Balanced Strength</span>
-            <h2 id="heroGreeting">Today's Adaptive Session</h2>
+      <div class="today-grid">
+        <div class="today-left">
+          <div class="card hero-card">
+            <div class="hero-top">
+              <div>
+                <span id="heroFocusBadge" class="focus-badge">Focus: Beginner Friendly</span>
+                <h2 id="heroGreeting">Today's Adaptive Session</h2>
+              </div>
+            </div>
+            <div class="xp-strip">
+              <div class="xp-head">
+                <span id="heroLevelLabel">🌱 Level 1 · Starter Spark</span>
+                <span id="heroXpLabel">40 / 100 XP</span>
+              </div>
+              <div class="xp-track"><div id="heroXpFill" class="xp-fill" style="width:40%;"></div></div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-box">
+                <span id="statStreak" class="stat-val">1</span>
+                <span class="stat-lbl">Day Streak</span>
+              </div>
+              <div class="stat-box">
+                <span id="statSessions" class="stat-val">0</span>
+                <span class="stat-lbl">Sessions</span>
+              </div>
+              <div class="stat-box">
+                <span id="statSets" class="stat-val">0/12</span>
+                <span class="stat-lbl">Sets Done</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button onclick="openCoachModal('push_0')">🎬 First Demo</button>
+              <button class="ghost" onclick="quickCompleteDemo()">✨ Quick-Complete</button>
+            </div>
           </div>
+
+          <div id="restBar" class="rest-bar hidden">
+            <div>
+              <div style="font-size:11px; opacity:0.8; font-weight:700;">REST TIMER · พักระหว่างเซต</div>
+              <div id="restTimeText" class="rest-time">0:45</div>
+            </div>
+            <div class="rest-actions">
+              <button onclick="addRestSeconds(15)">+15s</button>
+              <button onclick="stopRestTimer()">Skip</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="openCheckInModal()" style="margin-top:4px; margin-bottom:14px;">
+            🎉 Finish Workout &amp; Check In
+          </button>
         </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <span id="statStreak" class="stat-val">3</span>
-            <span class="stat-lbl">Day Streak</span>
+
+        <div class="today-right">
+          <div class="section-title" style="margin-top:0;">
+            <span>Today's Moves · ท่าออกกำลังกายวันนี้</span>
+            <span id="repModeHint" style="font-size:11px; color:var(--primary);">Tap 🎬 to Watch</span>
           </div>
-          <div class="stat-box">
-            <span id="statSessions" class="stat-val">4</span>
-            <span class="stat-lbl">Sessions</span>
-          </div>
-          <div class="stat-box">
-            <span id="statSets" class="stat-val">0/12</span>
-            <span class="stat-lbl">Sets Done</span>
-          </div>
-        </div>
-        <div class="hero-actions">
-          <button onclick="quickCompleteDemo()">Demo: Quick-Complete</button>
-          <button class="ghost" onclick="switchTab('watch')">Watch Sync (ไทย)</button>
+          <div id="workoutList"></div>
         </div>
       </div>
-
-      <div class="section-title">
-        <span>Movement Patterns</span>
-        <span id="repModeHint" style="font-size:11px; color:var(--primary);">Auto-Scaled</span>
-      </div>
-      <div id="workoutList"></div>
-
-      <button class="btn-primary" onclick="openCheckInModal()" style="margin-top:6px;">
-        Finish Workout &amp; Check In
-      </button>
     </section>
 
     <!-- TAB 2: PROGRESS -->
     <section id="tab-progress" class="hidden">
-      <div class="section-title" style="margin-top:4px;">
-        <span>4-Tier Skill Trees</span>
-        <span style="font-size:11px; color:var(--text-muted);">Auto-upgrades as you grow</span>
-      </div>
-      <div id="skillTreesContainer"></div>
-
-      <div class="section-title">
-        <span>Evolution History</span>
-      </div>
-      <div class="card" id="historyList"></div>
-
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <div class="progress-grid">
         <div>
-          <strong style="font-size:14px;">Reset Demo Data</strong>
-          <div class="muted" style="font-size:12px;">Start fresh from Tier 1</div>
+          <div class="section-title" style="margin-top:4px;">
+            <span>4-Tier Skill Trees</span>
+            <span style="font-size:11px; color:var(--primary);">Tap any move to watch demo 🎬</span>
+          </div>
+          <div id="skillTreesContainer"></div>
         </div>
-        <button class="btn-danger" onclick="resetApp()">Reset</button>
-      </div>
 
-      <details class="card" style="cursor:pointer;">
-        <summary style="font-size:13px; font-weight:700; color:var(--text-muted);">🔑 Backup or Move Profile to Another iPhone</summary>
-        <p class="muted" style="margin:8px 0;">Copy this private backup code to keep your same Cheer Link and history on a new phone. Do not share this code publicly.</p>
-        <div class="row-gap" style="margin-bottom:8px;">
-          <button class="btn-secondary" onclick="copyBackupCode()">Copy Backup Code</button>
-          <button class="btn-outline" onclick="restoreBackupCode()">Restore Code</button>
+        <div>
+          <div class="section-title" style="margin-top:4px;">
+            <span>Achievements &amp; Badges · เหรียญรางวัล</span>
+            <span id="badgeProgressLabel" style="font-size:11px; color:var(--primary);"></span>
+          </div>
+          <div class="card">
+            <div id="badgesGrid" class="badges-grid"></div>
+          </div>
+
+          <div class="section-title">
+            <span>Evolution History</span>
+          </div>
+          <div class="card" id="historyList"></div>
+
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <strong style="font-size:14px;">Reset Progress</strong>
+              <div class="muted" style="font-size:12px;">Start fresh from Tier 1 Beginner</div>
+            </div>
+            <button class="btn-danger" onclick="resetApp()">Reset</button>
+          </div>
+
+          <details class="card" style="cursor:pointer;">
+            <summary style="font-size:13px; font-weight:700; color:var(--text-muted);">🔑 Backup or Move Profile (iPhone ↔ iPad)</summary>
+            <p class="muted" style="margin:8px 0;">Copy this private backup code to sync the exact same Cheer Link &amp; progress between your iPhone and iPad. Do not share this code publicly.</p>
+            <div class="row-gap" style="margin-bottom:8px;">
+              <button class="btn-secondary" onclick="copyBackupCode()">Copy Backup Code</button>
+              <button class="btn-outline" onclick="restoreBackupCode()">Restore Code</button>
+            </div>
+          </details>
         </div>
-      </details>
+      </div>
     </section>
 
     <!-- TAB 3: APPLE WATCH (THAI) -->
     <section id="tab-watch" class="hidden thai">
+      <div class="watch-grid">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:16px;">⌚ เชื่อมต่อ Apple Watch Ultra 2</strong>
@@ -921,6 +1195,7 @@
         </div>
       </div>
 
+      <div>
       <div class="card">
         <strong style="font-size:15px;">📊 ตัวเลือกเสริม: ข้อมูลละเอียดขึ้น (Method 2)</strong>
         <p class="muted" style="margin:6px 0 0;">
@@ -938,10 +1213,13 @@
           บันทึกและปรับตารางครั้งหน้า
         </button>
       </div>
+      </div>
+      </div>
     </section>
 
     <!-- TAB 4: SHARE & CHEER SQUAD -->
     <section id="tab-share" class="hidden">
+      <div class="share-grid">
       <div class="card">
         <div class="toggle-row" style="padding-top:0;">
           <div>
@@ -990,11 +1268,14 @@
         </div>
       </div>
 
-      <div class="section-title">
+      <div>
+      <div class="section-title" style="margin-top:0;">
         <span>Cheer Squad Feed</span>
         <span id="cheerCountLabel" style="font-size:11px; color:var(--primary);"></span>
       </div>
       <div class="card" id="cheerFeed"></div>
+      </div>
+      </div>
     </section>
   </div>
 
@@ -1104,6 +1385,46 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE ANIMATED VIDEO COACH MODAL -->
+  <div id="coachModal" class="modal-backdrop" onclick="if(event.target===this) closeCoachModal()">
+    <div class="modal-sheet coach-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="coachTitle">Wall Push-ups</h3>
+          <div id="coachSubtitle" class="muted thai" style="font-size:13px; font-weight:600; color:var(--primary-dark);"></div>
+        </div>
+        <button class="close-x" onclick="closeCoachModal()">✕</button>
+      </div>
+
+      <div class="coach-layout">
+        <div>
+          <div class="coach-stage">
+            <canvas id="coachCanvas" width="440" height="440"></canvas>
+            <div id="coachPhaseBanner" class="coach-phase-banner thai"></div>
+          </div>
+          <div class="coach-controls">
+            <button id="coachPlayBtn" class="btn-primary" style="padding:10px;" onclick="toggleCoachPlay()">⏸ Pause</button>
+            <button id="coachSpeedBtn" class="btn-secondary" onclick="toggleCoachSpeed()">🐢 0.5× Slow</button>
+          </div>
+          <div class="phase-dots">
+            <button class="phase-dot active" data-step="0" onclick="jumpCoachStep(0)">Step 1</button>
+            <button class="phase-dot" data-step="1" onclick="jumpCoachStep(1)">Step 2</button>
+            <button class="phase-dot" data-step="2" onclick="jumpCoachStep(2)">Step 3</button>
+            <button class="phase-dot" data-step="3" onclick="jumpCoachStep(3)">Step 4</button>
+          </div>
+        </div>
+
+        <div class="thai">
+          <div id="coachMuscles" class="btn-chip" style="display:inline-block; margin-bottom:10px;"></div>
+          <strong style="display:block; font-size:13.5px; margin-bottom:4px;">How to do it · วิธีทำแบบง่ายๆ</strong>
+          <ol id="coachStepsList" class="coach-steps"></ol>
+          <div id="coachTipBox" class="coach-tip"></div>
+          <button class="btn-primary" style="margin-top:14px;" onclick="closeCoachModal()">Got It! Let's Move 💪</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
     // SUPABASE CONFIGURATION (Public publishable key + strict RLS)
@@ -1185,7 +1506,7 @@
       }
     ];
 
-    const STORAGE_KEY = "evolvefit_state_v2";
+    const STORAGE_KEY = "evolvefit_state_v3";
 
     function generateId() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1204,14 +1525,17 @@
         profileId: generateId(),
         editToken: generateEditToken(),
         displayName: "Athlete",
-        focus: "Balanced Strength",
+        langMode: "both", // "both" | "th" | "en"
+        focus: "Beginner Foundations",
         directionId: "steady",
-        streak: 3,
-        totalSessions: 4,
-        easyStreak: 1,
-        strongCount: 2,
-        tiers: { push: 1, pull: 1, squat: 1, core: 1 },
-        reps: { push: 10, pull: 12, squat: 12, core: 10 },
+        streak: 1,
+        totalSessions: 0,
+        xp: 20,
+        demosWatched: [],
+        easyStreak: 0,
+        strongCount: 0,
+        tiers: { push: 0, pull: 0, squat: 0, core: 0 },
+        reps: { push: 8, pull: 10, squat: 10, core: 8 },
         setsCount: 3,
         todaySets: {
           push: [false, false, false],
@@ -1222,25 +1546,10 @@
         watchChecklist: [false, false, false, false],
         shareEnabled: true,
         privacy: { streak: true, tiers: true, focus: true, history: true },
-        history: [
-          {
-            date: "2 days ago",
-            summary: "Adaptive Full Body · 12/12 sets",
-            effort: "Just Right",
-            bodyFeel: "Strong",
-            adjustment: "+2 reps on Push & Squat for next session"
-          },
-          {
-            date: "4 days ago",
-            summary: "Apple Watch · Strength 28 min",
-            effort: "Too Easy",
-            bodyFeel: "Strong",
-            adjustment: "Upgraded Squat to Tier 2 (Bodyweight Squats)"
-          }
-        ],
+        history: [],
         cheers: [
-          { id: "c1", sender: "Friend", message: "So proud of your consistency! Keep shining 🌿✨", time: "2h ago", thanked: false, unread: true },
-          { id: "c2", sender: "Coach", message: "สู้ๆ นะ! เก่งมากเลย 💪✌️", time: "Yesterday", thanked: true, unread: false }
+          { id: "c1", sender: "Friend", message: "So proud of you for starting! Keep shining 🌿✨", time: "Welcome note", thanked: false, unread: true },
+          { id: "c2", sender: "Coach", message: "สู้ๆ นะ! แตะ 🎬 เพื่อดูท่าตัวอย่างได้เลย 💪✌️", time: "Tip", thanked: false, unread: false }
         ]
       };
     }
@@ -1257,14 +1566,20 @@
     let activeSupporterIsPreview = false;
     let supporterCheers = [];
     let cloudSynced = false;
+    let activeCoachKey = null;
+    let restTimerId = null;
+    let restSeconds = 0;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("evolvefit_state_v2");
         if (raw) {
           const parsed = { ...getDefaultState(), ...JSON.parse(raw) };
           if (!parsed.profileId || parsed.profileId.length < 12) parsed.profileId = generateId();
           if (!parsed.editToken || parsed.editToken.length < 16) parsed.editToken = generateEditToken();
+          if (!Array.isArray(parsed.demosWatched)) parsed.demosWatched = [];
+          if (typeof parsed.xp !== "number") parsed.xp = 20;
+          if (!parsed.langMode) parsed.langMode = "both";
           return parsed;
         }
       } catch (e) {}
@@ -1446,19 +1761,216 @@
 
     function updateUnreadBadge() {
       const count = state.cheers.filter(c => c.unread).length;
-      const badge = document.getElementById("unreadBadge");
-      badge.textContent = count;
-      badge.classList.toggle("hidden", count === 0);
+      ["unreadBadge", "unreadBadgeIpad"].forEach(id => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        badge.textContent = count;
+        badge.classList.toggle("hidden", count === 0);
+      });
+    }
+
+    function cycleLangMode() {
+      const order = ["both", "th", "en"];
+      state.langMode = order[(order.indexOf(state.langMode) + 1) % order.length];
+      saveState();
+      renderAll();
+      if (activeCoachKey) renderCoachDetails(activeCoachKey);
+      const label = { both: "Bilingual (EN + ไทย)", th: "ภาษาไทย (Thai)", en: "English" }[state.langMode];
+      showToast("Language: " + label);
+    }
+
+    function getLevelInfo(xp) {
+      const levels = [
+        { min: 0, title: "🌱 Starter Spark" },
+        { min: 100, title: "🌿 Steady Sprout" },
+        { min: 250, title: "✨ Form Explorer" },
+        { min: 450, title: "🔥 Momentum Builder" },
+        { min: 700, title: "🌟 Evolve Champion" }
+      ];
+      let idx = 0;
+      for (let i = 0; i < levels.length; i++) if (xp >= levels[i].min) idx = i;
+      const next = levels[idx + 1] ? levels[idx + 1].min : levels[idx].min + 300;
+      const prev = levels[idx].min;
+      const pct = Math.min(100, Math.round(((xp - prev) / (next - prev)) * 100));
+      return { level: idx + 1, title: levels[idx].title, xp, next, pct };
+    }
+
+    function addXp(amount) {
+      state.xp = (state.xp || 0) + amount;
+    }
+
+    // Gentle Rest Timer
+    function startRestTimer(sec = 45) {
+      restSeconds = sec;
+      const bar = document.getElementById("restBar");
+      if (bar) bar.classList.remove("hidden");
+      updateRestDisplay();
+      clearInterval(restTimerId);
+      restTimerId = setInterval(() => {
+        restSeconds -= 1;
+        if (restSeconds <= 0) {
+          stopRestTimer();
+          showToast("✨ Rest done! Ready for your next set! พร้อมลุยเซตต่อไป!");
+        } else {
+          updateRestDisplay();
+        }
+      }, 1000);
+    }
+
+    function addRestSeconds(sec) {
+      restSeconds += sec;
+      updateRestDisplay();
+    }
+
+    function stopRestTimer() {
+      clearInterval(restTimerId);
+      restTimerId = null;
+      const bar = document.getElementById("restBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    function updateRestDisplay() {
+      const m = Math.floor(restSeconds / 60);
+      const s = String(restSeconds % 60).padStart(2, "0");
+      const el = document.getElementById("restTimeText");
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    // Celebration Confetti Burst
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext("2d");
+      const colors = ["#1f7a5c", "#34a07a", "#f08a4b", "#ffd166", "#ff6b8b", "#6ee7b7"];
+      const parts = Array.from({ length: 55 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.25,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 9 - 3,
+        size: 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (++frames < 75) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // Interactive Video Coach Modal Controls
+    function openCoachModal(exKey) {
+      if (!EXERCISE_GUIDES[exKey]) return;
+      activeCoachKey = exKey;
+      if (!state.demosWatched.includes(exKey)) {
+        state.demosWatched.push(exKey);
+        addXp(10);
+        saveState();
+      }
+      renderCoachDetails(exKey);
+      document.getElementById("coachModal").classList.add("open");
+      document.getElementById("coachPlayBtn").textContent = "⏸ Pause";
+      document.getElementById("coachSpeedBtn").textContent = "🐢 0.5× Slow";
+      CoachPlayer.start(exKey, phaseIdx => updateCoachPhaseUI(exKey, phaseIdx));
+    }
+
+    function renderCoachDetails(exKey) {
+      const g = EXERCISE_GUIDES[exKey];
+      if (!g) return;
+      const mode = state.langMode || "both";
+      document.getElementById("coachTitle").textContent = mode === "th" ? g.nameTh : g.nameEn;
+      document.getElementById("coachSubtitle").textContent = mode === "both" ? `${g.nameTh} · ${g.tagTh}` : (mode === "th" ? g.tagTh : g.tagEn);
+      document.getElementById("coachMuscles").textContent = "💪 " + (mode === "th" ? g.musclesTh : (mode === "en" ? g.musclesEn : `${g.musclesEn} · ${g.musclesTh}`));
+
+      const stepsHtml = g.stepsEn.map((en, i) => {
+        const th = g.stepsTh[i] || "";
+        if (mode === "en") return `<li>${escapeHtml(en)}</li>`;
+        if (mode === "th") return `<li>${escapeHtml(th)}</li>`;
+        return `<li><div>${escapeHtml(en)}</div><div class="muted" style="font-size:12.5px;">${escapeHtml(th)}</div></li>`;
+      }).join("");
+      document.getElementById("coachStepsList").innerHTML = stepsHtml;
+      document.getElementById("coachTipBox").innerHTML = mode === "en"
+        ? `💡 <strong>Tip:</strong> ${escapeHtml(g.tipEn)}`
+        : mode === "th"
+        ? `💡 <strong>เคล็ดลับมือใหม่:</strong> ${escapeHtml(g.tipTh)}`
+        : `💡 <strong>Tip:</strong> ${escapeHtml(g.tipEn)}<div style="margin-top:4px; opacity:0.9;">${escapeHtml(g.tipTh)}</div>`;
+      updateCoachPhaseUI(exKey, 0);
+    }
+
+    function updateCoachPhaseUI(exKey, idx) {
+      const g = EXERCISE_GUIDES[exKey];
+      if (!g) return;
+      const mode = state.langMode || "both";
+      const en = g.phasesEn[idx] || "";
+      const th = g.phasesTh[idx] || "";
+      const banner = document.getElementById("coachPhaseBanner");
+      if (banner) {
+        banner.innerHTML = mode === "en" ? escapeHtml(en) : mode === "th" ? escapeHtml(th) : `${escapeHtml(en)}<div style="font-size:11.5px; opacity:0.9;">${escapeHtml(th)}</div>`;
+      }
+      document.querySelectorAll(".phase-dot").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.step) === idx);
+      });
+    }
+
+    function toggleCoachPlay() {
+      const isPlaying = CoachPlayer.togglePlay();
+      document.getElementById("coachPlayBtn").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+    }
+
+    function toggleCoachSpeed() {
+      const spd = CoachPlayer.toggleSpeed();
+      document.getElementById("coachSpeedBtn").textContent = spd === 0.5 ? "⚡ 1× Normal" : "🐢 0.5× Slow";
+    }
+
+    function jumpCoachStep(idx) {
+      CoachPlayer.jumpTo(idx);
+      document.getElementById("coachPlayBtn").textContent = "▶ Play";
+    }
+
+    function closeCoachModal() {
+      CoachPlayer.stop();
+      activeCoachKey = null;
+      closeModal("coachModal");
+      renderTodayTab();
+      if (currentTab === "progress") renderProgressTab();
     }
 
     // =========================================================
     // TAB 1: TODAY
     // =========================================================
     function renderTodayTab() {
+      const mode = state.langMode || "both";
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.textContent = { both: "EN + ไทย", th: "ไทย", en: "EN" }[mode];
+
       document.getElementById("heroFocusBadge").textContent = "Focus: " + state.focus;
-      document.getElementById("heroGreeting").textContent = `Hi ${state.displayName}, ready to evolve?`;
+      document.getElementById("heroGreeting").textContent = mode === "th"
+        ? `สวัสดี ${state.displayName} พร้อมขยับตัวหรือยัง? 🌿`
+        : `Hi ${state.displayName}, ready to evolve? 🌿`;
       document.getElementById("statStreak").textContent = state.streak;
       document.getElementById("statSessions").textContent = state.totalSessions;
+
+      const lvl = getLevelInfo(state.xp || 0);
+      document.getElementById("heroLevelLabel").textContent = `Level ${lvl.level} · ${lvl.title}`;
+      document.getElementById("heroXpLabel").textContent = `${lvl.xp} / ${lvl.next} XP`;
+      document.getElementById("heroXpFill").style.width = `${lvl.pct}%`;
 
       let doneSets = 0;
       let totalSets = 0;
@@ -1468,7 +1980,8 @@
       Object.keys(SKILL_TREES).forEach(key => {
         const tree = SKILL_TREES[key];
         const tierIdx = Math.min(state.tiers[key], 3);
-        const exName = tree.tiers[tierIdx];
+        const exKey = `${key}_${tierIdx}`;
+        const guide = EXERCISE_GUIDES[exKey];
         const reps = state.reps[key];
         const sets = state.todaySets[key] || Array(state.setsCount).fill(false);
 
@@ -1476,15 +1989,32 @@
         doneSets += completedCount;
         totalSets += sets.length;
 
+        const titlePrimary = mode === "th" ? guide.nameTh : guide.nameEn;
+        const titleSub = mode === "both" ? guide.nameTh : "";
+        const tagLine = mode === "th" ? guide.tagTh : guide.tagEn;
+        const thumbHtml = guide.thumb
+          ? `<img src="${guide.thumb}" alt="${escapeHtml(guide.nameEn)} animated demo" loading="lazy" /><span class="ex-thumb-play">▶ Demo</span>`
+          : `<div class="ex-thumb-fallback">🎬<span style="font-size:10px; margin-top:2px;">Watch</span></div>`;
+
         const card = document.createElement("div");
         card.className = "ex-card" + (completedCount === sets.length ? " completed" : "");
         card.innerHTML = `
-          <div class="ex-head">
-            <div>
-              <div class="ex-pattern">${tree.label} · Tier ${tierIdx + 1}/4</div>
-              <div class="ex-name">${exName}</div>
+          <div>
+            <div class="ex-card-row">
+              <button class="ex-thumb-btn" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} demo">
+                ${thumbHtml}
+              </button>
+              <div class="ex-info">
+                <div class="ex-pattern">${tree.label} · Tier ${tierIdx + 1}/4</div>
+                <div class="ex-name thai">${escapeHtml(titlePrimary)}</div>
+                ${titleSub ? `<div class="ex-name-th thai">${escapeHtml(titleSub)}</div>` : ""}
+                <div class="ex-tag thai">${escapeHtml(tagLine)}</div>
+                <div class="ex-meta-row">
+                  <span class="ex-target">${sets.length} × ${reps} ${key === 'core' ? 'sec' : 'reps'}</span>
+                  <button class="demo-btn" onclick="openCoachModal('${exKey}')">🎬 Watch Form</button>
+                </div>
+              </div>
             </div>
-            <div class="ex-target">${sets.length} × ${reps} ${key === 'core' ? 'sec' : 'reps'}</div>
           </div>
           <div class="sets-row">
             ${sets.map((done, i) => `
@@ -1501,7 +2031,18 @@
     }
 
     function toggleSet(key, idx) {
-      state.todaySets[key][idx] = !state.todaySets[key][idx];
+      const wasDone = state.todaySets[key][idx];
+      state.todaySets[key][idx] = !wasDone;
+      if (!wasDone) {
+        addXp(10);
+        const allThisDone = state.todaySets[key].every(Boolean);
+        if (allThisDone) {
+          launchConfetti();
+          showToast("🎉 Exercise complete! เก่งมากเลย! (+10 XP)");
+        } else {
+          startRestTimer(45);
+        }
+      }
       saveState();
       renderTodayTab();
     }
@@ -1510,9 +2051,11 @@
       Object.keys(state.todaySets).forEach(k => {
         state.todaySets[k] = state.todaySets[k].map(() => true);
       });
+      addXp(30);
       saveState();
       renderTodayTab();
-      showToast("All sets completed! Tap Finish Workout to check in.");
+      launchConfetti();
+      showToast("🎉 All sets done! Tap Finish Workout to check in.");
     }
 
     // =========================================================
@@ -1624,10 +2167,14 @@
       }
 
       saveState();
+      stopRestTimer();
+      addXp(50);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       closeModal("checkInModal");
       renderTodayTab();
       renderProgressTab();
-      showToast("Workout saved! Next session evolved.");
+      launchConfetti();
+      showToast("🎉 Workout saved! +50 XP · เก่งมาก!");
 
       if (state.easyStreak >= 2 || state.strongCount >= 3) {
         state.easyStreak = 0;
@@ -1705,15 +2252,38 @@
             </div>
             <div class="tree-steps">
               ${tree.tiers.map((name, idx) => `
-                <div class="tier-node ${idx === current ? 'current' : (idx < current ? 'unlocked' : '')}">
-                  <span class="tier-num">T${idx + 1}</span>
-                  ${name}
-                </div>
+                <button type="button" class="tier-node ${idx === current ? 'current' : (idx < current ? 'unlocked' : '')}" onclick="openCoachModal('${key}_${idx}')">
+                  <span class="tier-num">T${idx + 1} 🎬</span>
+                  ${escapeHtml(name)}
+                </button>
               `).join("")}
             </div>
           </div>
         `;
       }).join("");
+
+      // Badges & Achievements
+      const badges = [
+        { icon: "🌱", name: "First Step", sub: "1+ session", earned: state.totalSessions >= 1 },
+        { icon: "🎬", name: "Form Explorer", sub: "Watch 2 demos", earned: (state.demosWatched || []).length >= 2 },
+        { icon: "🔥", name: "3-Day Flow", sub: "3+ day streak", earned: state.streak >= 3 },
+        { icon: "⭐", name: "Level Up", sub: "Reach Tier 2", earned: Object.values(state.tiers).some(t => t >= 1) },
+        { icon: "💐", name: "Cheer Star", sub: "Thank a cheer", earned: state.cheers.some(c => c.thanked) },
+        { icon: "🏆", name: "XP Master", sub: "150+ XP", earned: (state.xp || 0) >= 150 }
+      ];
+      const earnedCount = badges.filter(b => b.earned).length;
+      const bLbl = document.getElementById("badgeProgressLabel");
+      if (bLbl) bLbl.textContent = `${earnedCount}/${badges.length} unlocked`;
+      const bGrid = document.getElementById("badgesGrid");
+      if (bGrid) {
+        bGrid.innerHTML = badges.map(b => `
+          <div class="badge-tile ${b.earned ? 'earned' : ''}">
+            <span class="badge-icon">${b.icon}</span>
+            <span class="badge-name">${b.name}</span>
+            <span class="badge-sub">${b.sub}</span>
+          </div>
+        `).join("");
+      }
 
       const hist = document.getElementById("historyList");
       if (!state.history.length) {
