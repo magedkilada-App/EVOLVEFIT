@@ -2072,6 +2072,7 @@
       s.shareEnabled = !!s.shareEnabled;
       s.pendingUpload = !!s.pendingUpload;
       s.updatedAt = (typeof s.updatedAt === "string" && !isNaN(Date.parse(s.updatedAt))) ? s.updatedAt : "";
+      s.baseCloudAt = (typeof s.baseCloudAt === "string" && !isNaN(Date.parse(s.baseCloudAt))) ? s.baseCloudAt : "";
 
       const rawTiers = (s.tiers && typeof s.tiers === "object") ? s.tiers : {};
       const rawReps = (s.reps && typeof s.reps === "object") ? s.reps : {};
@@ -2195,6 +2196,7 @@
         profileId: generateId(),
         editToken: generateEditToken(),
         updatedAt: "",
+        baseCloudAt: "", // cloud version this device last read or uploaded
         pendingUpload: false,
         displayName: "Athlete",
         langMode: "both", // "both" | "th" | "en"
@@ -2238,7 +2240,8 @@
     let displayNameSyncTimer = null;
     let isSubmittingCheckIn = false;
     let initialCloudPullSucceeded = false;
-    let pullInFlight = false;
+    let pullPromise = null;
+    let uploadQueue = Promise.resolve(true);
     let activeSupporterShareId = null;
     let activeSupporterIsPreview = false;
     let supporterCheers = [];
@@ -2298,6 +2301,7 @@
         profileId: id,
         editToken: token,
         updatedAt: cloudTs,
+        baseCloudAt: cloudTs,
         pendingUpload: false,
         displayName: cloudData.display_name || cloudApp.displayName || "Athlete",
         focus: cloudData.focus || cloudApp.focus || "Beginner Foundations",
@@ -2313,9 +2317,16 @@
     }
 
     // Item A: Always pull cloud state BEFORE uploading on startup and when returning to the app
-    async function pullOwnerStateFromCloud({ allowUploadIfNeeded = true } = {}) {
-      if (!supabaseClient || pullInFlight || activeSupporterShareId) return { ok: false, found: false };
-      pullInFlight = true;
+    // Only one read runs at a time; saves made meanwhile wait for it (see syncProfileToSupabase)
+    function pullOwnerStateFromCloud(opts = {}) {
+      if (!supabaseClient || activeSupporterShareId) return Promise.resolve({ ok: false, found: false });
+      if (!pullPromise) {
+        pullPromise = readAndReconcileCloud(opts).finally(() => { pullPromise = null; });
+      }
+      return pullPromise;
+    }
+
+    async function readAndReconcileCloud({ allowUploadIfNeeded = true } = {}) {
       try {
         const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_state", {
           p_profile_id: state.profileId,
@@ -2330,7 +2341,7 @@
         if (!data.valid) {
           // Brand-new profile not yet in cloud: only upload if local has changes or needs initial registration
           if (allowUploadIfNeeded && (state.pendingUpload || state.totalSessions > 0 || state.shareEnabled)) {
-            await syncProfileToSupabase();
+            await syncProfileToSupabase({ afterPull: true });
           } else {
             setSyncIndicator(true, !!ownerPollTimer);
           }
@@ -2338,31 +2349,47 @@
         }
 
         const cloudState = buildStateFromCloudRow(data, state.profileId, state.editToken);
-        const cloudMs = Date.parse(cloudState.updatedAt || data.state_updated_at || data.updated_at || "") || 0;
-        const localMs = Date.parse(state.updatedAt || "") || 0;
-        const localHasPending = !!state.pendingUpload;
+        const cloudMs = Date.parse(cloudState.updatedAt || "") || 0;
+        const baseMs = Date.parse(state.baseCloudAt || "") || 0;
+        const cloudChanged = cloudMs !== baseMs;
+        const cloudHasFullState = !!data.app_state && Object.keys(data.app_state).length > 0;
 
-        if (!localHasPending) {
-          if (cloudMs >= localMs || cloudState.totalSessions > state.totalSessions || cloudState.shareEnabled !== state.shareEnabled) {
+        if (!cloudHasFullState && state.totalSessions >= cloudState.totalSessions) {
+          // Row saved by the older app version: it has no XP, reps or extras, so keep this device's copy and upload it
+          state.shareEnabled = Boolean(state.shareEnabled) && Boolean(cloudState.shareEnabled);
+          state.baseCloudAt = cloudState.updatedAt;
+          markStateChanged();
+        } else if (!state.pendingUpload) {
+          if (cloudChanged) {
             state = cloudState;
             saveLocalState();
             renderAll();
           }
           setSyncIndicator(true, !!ownerPollTimer);
           return { ok: true, found: true };
-        }
-
-        // Both local (pendingUpload) and cloud exist: keep newer progress, AND keep sharing OFF if either turned it off
-        const reconciledShare = Boolean(state.shareEnabled) && Boolean(cloudState.shareEnabled);
-        if (cloudMs > localMs) {
-          state = { ...cloudState, shareEnabled: reconciledShare, pendingUpload: reconciledShare !== cloudState.shareEnabled };
-        } else {
-          state.shareEnabled = reconciledShare;
+        } else if (cloudChanged) {
+          // Another device saved since this one last synced AND this device has unsaved changes:
+          // more sessions wins (a tap on an out-of-date screen must not beat it), then the newer copy; sharing stays OFF if either is off
+          const localMs = Date.parse(state.updatedAt || "") || 0;
+          const reconciledShare = Boolean(state.shareEnabled) && Boolean(cloudState.shareEnabled);
+          const cloudWins = cloudState.totalSessions !== state.totalSessions
+            ? cloudState.totalSessions > state.totalSessions
+            : cloudMs > localMs;
+          if (cloudWins) {
+            state = cloudState;
+            if (state.shareEnabled !== reconciledShare) {
+              state.shareEnabled = reconciledShare;
+              markStateChanged();
+            }
+          } else {
+            state.shareEnabled = reconciledShare;
+            state.baseCloudAt = cloudState.updatedAt;
+          }
         }
         saveLocalState();
         renderAll();
         if (allowUploadIfNeeded && state.pendingUpload) {
-          await syncProfileToSupabase();
+          await syncProfileToSupabase({ afterPull: true });
         } else {
           setSyncIndicator(true, !!ownerPollTimer);
         }
@@ -2370,18 +2397,27 @@
       } catch (e) {
         setSyncIndicator(false);
         return { ok: false, found: false };
-      } finally {
-        pullInFlight = false;
       }
     }
 
-    async function syncProfileToSupabase() {
+    async function syncProfileToSupabase({ afterPull = false } = {}) {
       if (!supabaseClient) return false;
-      // Item A: If initial cloud read has not succeeded yet, pull & reconcile first before ever uploading
-      if (!initialCloudPullSucceeded && !pullInFlight && !activeSupporterShareId) {
+      // Item A: never upload while a cloud read is running or before the first one has succeeded
+      if (!afterPull && !activeSupporterShareId && (pullPromise || !initialCloudPullSucceeded)) {
         const pre = await pullOwnerStateFromCloud({ allowUploadIfNeeded: false });
         if (!pre.ok) return false;
+        if (pre.found && !state.pendingUpload) return true;
       }
+      // One upload at a time: parallel uploads can arrive out of order and leave an older copy in the cloud
+      uploadQueue = uploadQueue.then(uploadProfileNow);
+      return uploadQueue;
+    }
+
+    async function uploadProfileNow() {
+      if (!state.pendingUpload && state.baseCloudAt && state.baseCloudAt === state.updatedAt) return true;
+      const sentId = state.profileId;
+      const sentAt = state.updatedAt || new Date().toISOString();
+      state.updatedAt = sentAt;
       try {
         const weeklyCount = getWeeklySessionsCount();
         state.streak = weeklyCount;
@@ -2413,7 +2449,10 @@
           setSyncIndicator(false);
           return false;
         }
-        state.pendingUpload = false;
+        if (state.profileId !== sentId) return true; // a different profile was restored or reset meanwhile
+        state.baseCloudAt = sentAt;
+        // Keep the flag if something changed while this upload was on its way
+        if (state.updatedAt === sentAt) state.pendingUpload = false;
         saveLocalState();
         setSyncIndicator(true, !!ownerPollTimer);
         return true;
@@ -3358,7 +3397,7 @@
 
     function computeAdjustmentPreview() {
       if (selectedFeel === "hurt") {
-        return "Pain-Safe Step-Back · พักและลดระดับ: Reduce reps (-2) and step down any tough tier so you recover comfortably.";
+        return "Pain-Safe Step-Back · พักและลดระดับ: Step down one level (or 2 fewer reps at level 1) so you recover comfortably.";
       }
       if (selectedEffort === "hard" || selectedFeel === "tired") {
         const willStepDown = (state.hardStreak || 0) >= 1 && Object.keys(state.reps).some(k => {
@@ -3742,7 +3781,7 @@
         if (codeCandidate && cloudCandidate) {
           // Item A: Choose the newer of backup code vs. cloud; if equal, prefer more sessions and keep sharing OFF if either turned it off
           if (codeMs > cloudMs || (codeMs === 0 && cloudMs === 0 && codeCandidate.totalSessions > cloudCandidate.totalSessions)) {
-            chosen = { ...codeCandidate, pendingUpload: true };
+            chosen = { ...codeCandidate, baseCloudAt: cloudCandidate.updatedAt, pendingUpload: true };
             shouldUpload = true;
           } else {
             chosen = { ...cloudCandidate, pendingUpload: false };
@@ -4350,11 +4389,9 @@
         await openSupporterView(false, shareId);
       } else {
         // Item A: ALWAYS read cloud state FIRST before any upload (never overwrite newer device or flip sharing on)
-        const pulled = await pullOwnerStateFromCloud({ allowUploadIfNeeded: true });
-        if (pulled.ok) {
-          await fetchSupabaseCheers(false);
-          subscribeOwnerCheers();
-        }
+        await pullOwnerStateFromCloud({ allowUploadIfNeeded: true });
+        await fetchSupabaseCheers(false);
+        subscribeOwnerCheers(); // also after an offline start, so cheers resume without reopening the app
       }
     })();
   </script>
