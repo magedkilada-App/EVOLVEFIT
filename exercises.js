@@ -394,8 +394,406 @@ const EXERCISE_GUIDES = {
     ],
     tipEn: "Start with arms at your sides before reaching overhead.",
     tipTh: "เริ่มจากวางแขนข้างลำตัวก่อน แล้วค่อยๆ เหยียดขึ้นเหนือศีรษะเมื่อแข็งแรงขึ้น"
+  },
+
+  // ==========================================================================
+  // 12 Curated Beginner-Friendly Bonus Exercises (Add-on Library)
+  // ==========================================================================
+  bonus_glute_bridge: {
+    bonus: true,
+    category: "glutes",
+    icon: "🍑",
+    defaultSets: 3,
+    defaultReps: 12,
+    unit: "reps",
+    aiTrackType: "bridge",
+    nameEn: "Glute Bridges",
+    nameTh: "สะพานก้น (ยกสะโพก)",
+    tagEn: "Glute Sculpting & Back Relief",
+    tagTh: "ปั้นสะโพกสวยและลดปวดหลังล่าง",
+    musclesEn: "Glutes · Hamstrings · Lower Back",
+    musclesTh: "สะโพก · ต้นขาหลัง · หลังล่าง",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_bridge",
+    phasesEn: ["1. Lie on mat, knees bent · Inhale", "2. Press heels & lift hips gently", "3. Squeeze glutes at top · 1 sec", "4. Lower spine slowly · Exhale"],
+    phasesTh: ["1. นอนหงายชันเข่า · หายใจเข้า", "2. กดส้นเท้าแล้วยกสะโพกขึ้น", "3. บีบก้นค้าง 1 วิ ด้านบน", "4. ค่อยๆ วางสะโพกลงช้าๆ · หายใจออก"],
+    stepsEn: [
+      "Lie on your back with knees bent and feet flat, hip-width apart.",
+      "Press through your heels to lift your hips until thighs and torso form a smooth line.",
+      "Squeeze your glutes at the top for 1 second, then lower down slowly."
+    ],
+    stepsTh: [
+      "นอนหงายชันเข่า วางเท้าแนบพื้นกว้างเท่าช่วงสะโพก",
+      "กดส้นเท้าแล้วยกสะโพกขึ้นจนลำตัวและต้นขาเป็นเส้นตรง",
+      "บีบกล้ามเนื้อสะโพกค้าง 1 วินาที แล้วค่อยๆ วางลงช้าๆ"
+    ],
+    tipEn: "Keep your ribs soft — lift from your glutes, not by arching your lower back!",
+    tipTh: "เน้นออกแรงบีบจากสะโพก ไม่ต้องแอ่นหลังล่างขึ้นสูงเกินไป"
+  },
+  bonus_calf_raises: {
+    bonus: true,
+    category: "glutes",
+    icon: "🩰",
+    defaultSets: 3,
+    defaultReps: 15,
+    unit: "reps",
+    aiTrackType: "squat",
+    nameEn: "Standing Calf Raises",
+    nameTh: "เขย่งปลายเท้ากระชับน่อง",
+    tagEn: "Sculpted Calves & Ankle Balance",
+    tagTh: "กระชับน่องและข้อเท้าแข็งแรง",
+    musclesEn: "Calves · Ankles · Balance",
+    musclesTh: "น่อง · ข้อเท้า · การทรงตัว",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_calf",
+    phasesEn: ["1. Stand tall near wall/chair", "2. Rise smoothly onto tiptoes", "3. Pause tall at top · 1 sec", "4. Lower heels slowly with control"],
+    phasesTh: ["1. ยืนตัวตรงใกล้ผนังหรือเก้าอี้", "2. ค่อยๆ เขย่งปลายเท้าขึ้นสูง", "3. ค้างด้านบน 1 วิ เกร็งน่อง", "4. ค่อยๆ วางส้นเท้าลงช้าๆ"],
+    stepsEn: [
+      "Stand tall with feet hip-width apart, touching a wall or chair lightly for balance.",
+      "Lift both heels smoothly as high as comfortable onto the balls of your feet.",
+      "Pause for 1 second at the top, then lower slowly."
+    ],
+    stepsTh: [
+      "ยืนตรงกางเท้าเท่าสะโพก แตะผนังหรือเก้าอี้เบาๆ เพื่อช่วยทรงตัว",
+      "ค่อยๆ ยกส้นเท้าเขย่งขึ้นให้สูงที่สุดเท่าที่สบาย",
+      "ค้างด้านบน 1 วินาที แล้วค่อยๆ วางส้นเท้าลงอย่างคุมจังหวะ"
+    ],
+    tipEn: "Slow lowering builds sleek, strong ankles and calves!",
+    tipTh: "ยิ่งวางส้นเท้าลงช้าๆ ยิ่งช่วยกระชับน่องและข้อเท้าได้ดีมาก"
+  },
+  bonus_side_leg_lift: {
+    bonus: true,
+    category: "glutes",
+    icon: "🦢",
+    defaultSets: 3,
+    defaultReps: 12,
+    unit: "reps",
+    aiTrackType: "march",
+    nameEn: "Standing Side Leg Lifts",
+    nameTh: "กางขาด้านข้างกระชับสะโพก",
+    tagEn: "Outer Hip & Graceful Balance",
+    tagTh: "กระชับสะโพกข้างและต้นขา",
+    musclesEn: "Outer Glutes · Hips · Core",
+    musclesTh: "สะโพกด้านข้าง · แกนกลาง",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_side_leg",
+    phasesEn: ["1. Stand tall holding chair back", "2. Lift outer leg smoothly to side", "3. Keep torso upright · Hold 1 sec", "4. Lower gently & repeat both sides"],
+    phasesTh: ["1. ยืนตรงจับพนักเก้าอี้เบาๆ", "2. ค่อยๆ กางขาออกด้านข้าง", "3. ลำตัวตั้งตรงไม่เอียง · ค้าง 1 วิ", "4. วางลงช้าๆ แล้วทำสลับอีกข้าง"],
+    stepsEn: [
+      "Stand tall behind a sturdy chair with hands lightly resting on the backrest.",
+      "Keep your toes pointing forward and lift one straight leg smoothly out to the side.",
+      "Lower with control without leaning sideways; do both legs."
+    ],
+    stepsTh: [
+      "ยืนตรงหลังเก้าอี้ ใช้มือแตะพนักเก้าอี้เบาๆ",
+      "หันปลายเท้าชี้ไปข้างหน้าแล้วกางขาที่เหยียดตรงออกด้านข้างช้าๆ",
+      "ค่อยๆ วางลงโดยไม่เอียงตัว ทำครบแล้วสลับอีกข้าง"
+    ],
+    tipEn: "Even a small controlled lift works your outer glutes wonderfully!",
+    tipTh: "ไม่จำเป็นต้องยกขาสูงมาก แค่ยกอย่างคุมจังหวะก็โดนสะโพกข้างเต็มๆ"
+  },
+  bonus_wall_angels: {
+    bonus: true,
+    category: "posture",
+    icon: "🦋",
+    defaultSets: 3,
+    defaultReps: 10,
+    unit: "reps",
+    aiTrackType: "arms_up",
+    nameEn: "Wall Angels",
+    nameTh: "วาดแขนชิดผนังปรับบุคลิกภาพ",
+    tagEn: "Posture & Tight-Shoulder Relief",
+    tagTh: "เปิดอกแก้ไหล่ห่อหลังค่อม",
+    musclesEn: "Upper Back · Shoulders · Posture",
+    musclesTh: "หลังบน · หัวไหล่ · บุคลิกภาพ",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_wall_angel",
+    phasesEn: ["1. Stand with back against wall", "2. Arms in 'W' shape on wall", "3. Slide hands up into gentle 'Y'", "4. Glide back down & squeeze blades"],
+    phasesTh: ["1. ยืนพิงผนังให้หลังและศีรษะแตะผนัง", "2. ยกแขนเป็นรูปตัว W ชิดผนัง", "3. เลื่อนแขนขึ้นด้านบนเป็นรูปตัว Y", "4. เลื่อนแขนลงช้าๆ พร้อมบีบสะบัก"],
+    stepsEn: [
+      "Stand with your back, shoulders, and head resting gently against a wall, feet a step forward.",
+      "Raise bent elbows to shoulder height like a 'W' with backs of hands near the wall.",
+      "Slowly slide arms upward into a 'Y' while breathing calmly, then glide back down."
+    ],
+    stepsTh: [
+      "ยืนพิงผนังให้หลัง ไหล่ และศีรษะแตะผนัง ก้าวเท้าออกหน้าผนังเล็กน้อย",
+      "ยกแขนงอศอกระดับไหล่เป็นรูปตัว W หลังมือแตะผนัง",
+      "ค่อยๆ เลื่อนแขนขึ้นเป็นรูปตัว Y แล้วเลื่อนกลับลงช้าๆ"
+    ],
+    tipEn: "Amazing after phone or desk time — only slide as high as feels comfortable!",
+    tipTh: "ดีมากหลังเล่นมือถือหรือนั่งทำงาน เลื่อนแขนขึ้นสูงเท่าที่ไหล่ไม่ตึง"
+  },
+  bonus_tricep_dips: {
+    bonus: true,
+    category: "posture",
+    icon: "💪",
+    defaultSets: 3,
+    defaultReps: 8,
+    unit: "reps",
+    aiTrackType: "push",
+    nameEn: "Chair Tricep Dips",
+    nameTh: "บริหารหลังแขนกับเก้าอี้",
+    tagEn: "Toned Back of Arms",
+    tagTh: "กระชับท้องแขนและหลังแขน",
+    musclesEn: "Triceps · Shoulders",
+    musclesTh: "หลังแขน · หัวไหล่",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_tricep_dip",
+    phasesEn: ["1. Hands on sturdy chair edge", "2. Bend elbows straight back", "3. Gentle dip close to chair", "4. Press palms up smoothly · Exhale"],
+    phasesTh: ["1. วางมือจับขอบเก้าอี้ที่มั่นคง", "2. งอศอกชี้ตรงไปด้านหลัง", "3. หย่อนตัวลงเบาๆ ใกล้ขอบเก้าอี้", "4. ดันฝ่ามือเหยียดแขนขึ้น · หายใจออก"],
+    stepsEn: [
+      "Sit on a sturdy chair against a wall, hands gripping the front edge beside your hips.",
+      "Scoot hips just off the seat with knees bent (easier) and elbows pointing straight back.",
+      "Lower smoothly a few inches, then press back up through your palms."
+    ],
+    stepsTh: [
+      "นั่งขอบเก้าอี้ที่ชิดผนัง วางมือจับขอบเก้าอี้ข้างสะโพก",
+      "ขยับสะโพกพ้นขอบเก้าอี้เล็กน้อย ชันเข่าไว้ (จะง่ายกว่า) ศอกชี้ไปด้านหลัง",
+      "หย่อนตัวลงเบาๆ แล้วดันมือเหยียดแขนขึ้นตรง"
+    ],
+    tipEn: "Keep hips close to the chair and shoulders down away from your ears.",
+    tipTh: "ให้สะโพกอยู่ใกล้ขอบเก้าอี้และกดไหล่ลง ไม่ห่อไหล่ขึ้นหาหู"
+  },
+  bonus_arm_circles: {
+    bonus: true,
+    category: "posture",
+    icon: "🌸",
+    defaultSets: 3,
+    defaultReps: 20,
+    unit: "sec",
+    aiTrackType: "hold",
+    nameEn: "Shoulder Arm Circles",
+    nameTh: "หมุนแขนกระชับไหล่และแขน",
+    tagEn: "Light Arm Toning & Warm-up",
+    tagTh: "วอร์มไหล่และกระชับแขนแบบเบาๆ",
+    musclesEn: "Shoulders · Upper Arms",
+    musclesTh: "หัวไหล่ · ต้นแขน",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_arm_circle",
+    phasesEn: ["1. Stand tall, arms out to 'T'", "2. Draw smooth forward circles", "3. Keep neck long & relaxed", "4. Reverse circles smoothly"],
+    phasesTh: ["1. ยืนตรง กางแขนออกเป็นรูปตัว T", "2. วาดแขนเป็นวงกลมไปด้านหน้าช้าๆ", "3. ผ่อนคลายคอและไหล่ไม่เกร็ง", "4. สลับหมุนย้อนกลับไปด้านหลัง"],
+    stepsEn: [
+      "Stand tall with arms extended out to your sides at shoulder height.",
+      "Make neat, controlled small circles forward for half the time.",
+      "Reverse direction smoothly for the second half — breathe relaxed!"
+    ],
+    stepsTh: [
+      "ยืนตัวตรง กางแขนทั้งสองข้างออกระดับหัวไหล่",
+      "หมุนแขนเป็นวงกลมเล็กๆ ไปด้านหน้าครึ่งเวลา",
+      "สลับหมุนย้อนกลับไปด้านหลังในครึ่งเวลาหลังพร้อมหายใจสบายๆ"
+    ],
+    tipEn: "Feels gentle at first, then gives a lovely sculpting burn by second 15!",
+    tipTh: "เริ่มเบาๆ แต่พอครบ 15 วินาทีจะรู้สึกกระชับต้นแขนและไหล่ชัดเจนมาก"
+  },
+  bonus_bird_dog: {
+    bonus: true,
+    category: "core",
+    icon: "🌿",
+    defaultSets: 3,
+    defaultReps: 8,
+    unit: "reps",
+    aiTrackType: "hold",
+    nameEn: "Gentle Bird-Dog Balance",
+    nameTh: "ท่าเบิร์ดด็อกทรงตัวเสริมแกนกลาง",
+    tagEn: "Spine-Safe Core & Balance",
+    tagTh: "สร้างสมดุลหลังและหน้าท้องแบบปลอดภัย",
+    musclesEn: "Core · Glutes · Back",
+    musclesTh: "แกนกลาง · สะโพก · หลัง",
+    sprite: null,
+    thumb: null,
+    animType: "core_birddog",
+    phasesEn: ["1. Tabletop on mat · Neutral back", "2. Reach opposite arm & leg out", "3. Hold level hips · 2 sec", "4. Return & alternate slowly"],
+    phasesTh: ["1. คุกเข่ามือยันเสื่อ หลังตรง", "2. เหยียดแขนและขาตรงข้ามกัน", "3. ค้าง 2 วิ คุมสะโพกให้นิ่ง", "4. กลับท่าตั้งต้นแล้วสลับข้าง"],
+    stepsEn: [
+      "Start on hands and knees on a yoga mat, wrists under shoulders and knees under hips.",
+      "Extend one arm forward and the opposite leg back slowly.",
+      "Pause 2 seconds with level hips, then switch sides."
+    ],
+    stepsTh: [
+      "คุกเข่ามือยันเสื่อ ข้อมือใต้ไหล่ เข่าใต้สะโพก",
+      "ค่อยๆ เหยียดแขนหนึ่งข้างไปด้านหน้าพร้อมขาตรงข้ามไปด้านหลัง",
+      "ค้างไว้ 2 วินาทีแล้วสลับข้างอย่างช้าๆ"
+    ],
+    tipEn: "Great beginner alternative to planks — zero neck strain!",
+    tipTh: "เป็นท่าสร้างแกนกลางที่ดีมากสำหรับมือใหม่ ไม่เมื่อยคอและหลัง"
+  },
+  bonus_standing_march: {
+    bonus: true,
+    category: "core",
+    icon: "⚡",
+    defaultSets: 3,
+    defaultReps: 16,
+    unit: "reps",
+    aiTrackType: "march",
+    nameEn: "Core Standing March",
+    nameTh: "ยืนยกเข่าสูงเกร็งหน้าท้อง",
+    tagEn: "Zero-Floor Standing Abs",
+    tagTh: "บริหารหน้าท้องแบบยืนไม่ต้องนอนเสื่อ",
+    musclesEn: "Lower Abs · Hip Flexors · Balance",
+    musclesTh: "หน้าท้องล่าง · สะโพก · ทรงตัว",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_standing_march",
+    phasesEn: ["1. Stand tall · Hands near chest", "2. Exhale & lift right knee high", "3. Lower smoothly with control", "4. Lift left knee & keep core engaged"],
+    phasesTh: ["1. ยืนตัวตรง วางมือระดับอก", "2. หายใจออกพร้อมยกเข่าขวาสูง", "3. ค่อยๆ วางเท้าลงอย่างคุมจังหวะ", "4. สลับยกเข่าซ้ายพร้อมเกร็งหน้าท้อง"],
+    stepsEn: [
+      "Stand tall with core gently braced and elbows bent comfortably.",
+      "Exhale as you lift one knee smoothly up toward hip height without leaning back.",
+      "Lower gently and alternate legs in a steady rhythm."
+    ],
+    stepsTh: [
+      "ยืนตัวตรง เกร็งหน้าท้องเบาๆ งอศอกสบายๆ",
+      "หายใจออกแล้วยกเข่าขึ้นระดับสะโพกโดยไม่เอนหลัง",
+      "วางเท้าลงเบาๆ แล้วสลับข้างเป็นจังหวะสม่ำเสมอ"
+    ],
+    tipEn: "Works wonderfully with the live AI Camera Rep Counter!",
+    tipTh: "ท่านี้ใช้คู่กับกล้อง AI นับจำนวนครั้งได้แม่นยำและสนุกมาก!"
+  },
+  bonus_side_plank_knee: {
+    bonus: true,
+    category: "core",
+    icon: "✨",
+    defaultSets: 3,
+    defaultReps: 15,
+    unit: "sec",
+    aiTrackType: "hold",
+    nameEn: "Knee Side Plank",
+    nameTh: "แพลงก์ตะแคงวางเข่ากระชับเอว",
+    tagEn: "Gentle Waist & Obliques",
+    tagTh: "กระชับเอวและข้างลำตัว (มือใหม่)",
+    musclesEn: "Obliques · Waist · Shoulders",
+    musclesTh: "เอว · ข้างลำตัว · ไหล่",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_side_plank",
+    phasesEn: ["1. Lie on side, elbow under shoulder", "2. Bend bottom knee for support", "3. Lift hips into clean diagonal", "4. Breathe steady & switch sides"],
+    phasesTh: ["1. นอนตะแคง วางศอกตรงใต้หัวไหล่", "2. งอเข่าล่างช่วยรับน้ำหนัก", "3. ยกสะโพกขึ้นให้ลำตัวตรง", "4. หายใจสม่ำเสมอแล้วสลับอีกข้าง"],
+    stepsEn: [
+      "Lie on your side with forearm resting on the mat and elbow directly under shoulder.",
+      "Keep knees softly bent and lift your hips off the mat into a smooth straight line.",
+      "Hold gently while breathing calmly, then switch sides."
+    ],
+    stepsTh: [
+      "นอนตะแคงวางท่อนแขนบนเสื่อ ข้อศอกอยู่ตรงใต้หัวไหล่",
+      "งอเข่าช่วยรับน้ำหนักแล้วยกสะโพกขึ้นให้ลำตัวเป็นเส้นตรง",
+      "ค้างท่าพร้อมหายใจสบายๆ แล้วสลับทำอีกข้าง"
+    ],
+    tipEn: "Keep your chest open forward instead of rolling toward the mat.",
+    tipTh: "เปิดหน้าอกตรงไปด้านหน้า ไม่คว่ำไหล่ลงหาพื้น"
+  },
+  bonus_cat_cow: {
+    bonus: true,
+    category: "mobility",
+    icon: "🐱",
+    defaultSets: 3,
+    defaultReps: 8,
+    unit: "reps",
+    aiTrackType: "hold",
+    nameEn: "Cat-Cow Spine Stretch",
+    nameTh: "ยืดหลังท่าแมว-วัวคลายตึง",
+    tagEn: "Back Mobility & Relaxation",
+    tagTh: "คลายปวดเมื่อยหลังและคอ",
+    musclesEn: "Spine · Neck · Core Mobility",
+    musclesTh: "กระดูกสันหลัง · คอ · ความยืดหยุ่น",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_cat_cow",
+    phasesEn: ["1. Hands & knees comfortably", "2. Inhale · Soft belly & lift chest", "3. Exhale · Round back smoothly", "4. Flow gently with your breath"],
+    phasesTh: ["1. คุกเข่ามือยันเสื่อสบายๆ", "2. หายใจเข้า · หย่อนท้องเงยหน้าเบาๆ", "3. หายใจออก · โก่งหลังเก็บคางช้าๆ", "4. เคลื่อนไหวช้าๆ ตามจังหวะหายใจ"],
+    stepsEn: [
+      "Start on hands and knees with a relaxed neck.",
+      "Inhale as you gently dip your belly and lift your chest forward (Cow).",
+      "Exhale as you round your spine up toward the ceiling and tuck your chin (Cat)."
+    ],
+    stepsTh: [
+      "ตั้งท่าคลาน 4 ขา ผ่อนคลายคอและไหล่",
+      "หายใจเข้า ค่อยๆ หย่อนหน้าท้องและยืดอกมองไปด้านหน้า (ท่าวัว)",
+      "หายใจออก โก่งหลังขึ้นด้านบนและเก็บคางเข้าหาอก (ท่าแมว)"
+    ],
+    tipEn: "Perfect as a warm-up before strength or a calming stretch afterward.",
+    tipTh: "เหมาะมากสำหรับวอร์มอัปก่อนเริ่ม หรือยืดคลายหลังออกกำลังกาย"
+  },
+  bonus_step_jacks: {
+    bonus: true,
+    category: "mobility",
+    icon: "🌟",
+    defaultSets: 3,
+    defaultReps: 20,
+    unit: "reps",
+    aiTrackType: "arms_up",
+    nameEn: "Low-Impact Step Jacks",
+    nameTh: "ก้าวแตะสลับยกแขน (ไม่กระโดด)",
+    tagEn: "Joint-Friendly Cardio Warm-up",
+    tagTh: "คาร์ดิโอเบิร์นเบาๆ ถนอมข้อเข่า",
+    musclesEn: "Full Body · Heart Health · Shoulders",
+    musclesTh: "ทั้งตัว · หัวใจและหลอดเลือด · ไหล่",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_step_jack",
+    phasesEn: ["1. Stand tall · Feet together", "2. Step right foot out & raise arms", "3. Return smoothly to center", "4. Step left foot out & raise arms"],
+    phasesTh: ["1. ยืนตัวตรง เท้าชิด", "2. ก้าวเท้าขวาออกด้านข้างพร้อมชูแขน", "3. กลับมาตรงกลางช้าๆ", "4. ก้าวเท้าซ้ายออกพร้อมชูแขนขึ้น"],
+    stepsEn: [
+      "Stand tall with arms down at your sides.",
+      "Step your right foot out to the side while sweeping both arms overhead — no jumping!",
+      "Return to center and repeat smoothly to the left side."
+    ],
+    stepsTh: [
+      "ยืนตัวตรง วางแขนข้างลำตัว",
+      "ก้าวเท้าขวาออกด้านข้างพร้อมวาดแขนทั้งสองข้างขึ้นเหนือศีรษะ (ไม่ต้องกระโดด)",
+      "ดึงเท้ากลับมาตรงกลางแล้วก้าวสลับไปด้านซ้ายต่อเนื่อง"
+    ],
+    tipEn: "Zero knee impact AND super fun to count live with the AI Camera!",
+    tipTh: "ไม่กระแทกเข่าเลย และนับด้วยกล้อง AI ได้สนุกมากๆ!"
+  },
+  bonus_child_pose: {
+    bonus: true,
+    category: "mobility",
+    icon: "🧘‍♀️",
+    defaultSets: 2,
+    defaultReps: 30,
+    unit: "sec",
+    aiTrackType: "hold",
+    nameEn: "Child's Pose Recovery",
+    nameTh: "ท่าเด็กหมอบผ่อนคลาย",
+    tagEn: "Deep Calm Cool-Down",
+    tagTh: "ผ่อนคลายหลังและสะโพกหลังจบเซสชัน",
+    musclesEn: "Lower Back · Hips · Shoulders",
+    musclesTh: "หลังล่าง · สะโพก · หัวไหล่",
+    sprite: null,
+    thumb: null,
+    animType: "bonus_child_pose",
+    phasesEn: ["1. Kneel softly on yoga mat", "2. Sit hips back toward heels", "3. Walk fingertips long forward", "4. Deep slow belly breaths"],
+    phasesTh: ["1. คุกเข่าสบายๆ บนเสื่อโยคะ", "2. หย่อนสะโพกนั่งทับส้นเท้า", "3. เหยียดแขนยาวไปด้านหน้า", "4. หายใจเข้าออกลึกๆ ช้าๆ"],
+    stepsEn: [
+      "Kneel comfortably on a mat with big toes touching and knees slightly wide.",
+      "Sit hips back gently toward your heels and reach arms long in front of you.",
+      "Rest your forehead softly toward the mat and take slow, deep breaths."
+    ],
+    stepsTh: [
+      "คุกเข่าบนเสื่อให้ปลายนิ้วโป้งเท้าแตะกัน แยกเข่าออกเล็กน้อย",
+      "หย่อนสะโพกไปหาส้นเท้าและเหยียดแขนยาวไปข้างหน้า",
+      "วางหน้าผากผ่อนคลายลงใกล้เสื่อ แล้วหายใจลึกๆ ช้าๆ"
+    ],
+    tipEn: "The best reward at the end of any workout!",
+    tipTh: "เป็นท่าปิดท้ายที่ช่วยให้ร่างกายสดชื่นและผ่อนคลายที่สุด"
   }
 };
+
+const BONUS_CATEGORIES = [
+  { id: "all", labelEn: "All (12)", labelTh: "ทั้งหมด" },
+  { id: "glutes", labelEn: "🍑 Glutes & Legs", labelTh: "สะโพกและขา" },
+  { id: "posture", labelEn: "✨ Arms & Posture", labelTh: "แขนและบุคลิก" },
+  { id: "core", labelEn: "🌿 Core & Balance", labelTh: "แกนกลาง" },
+  { id: "mobility", labelEn: "🧘‍♀️ Mobility & Cardio", labelTh: "ยืดเหยียด/คาร์ดิโอ" }
+];
+
+const BONUS_EXERCISE_KEYS = Object.keys(EXERCISE_GUIDES).filter(k => EXERCISE_GUIDES[k].bonus);
 
 // ============================================================================
 // Interactive 60fps Animated Video Coach Player (Sprite Crossfade + Studio Fallback)
@@ -543,14 +941,120 @@ const CoachPlayer = (() => {
       const reach = wave;
       const hx = w * 0.40, hy = h * 0.55;
       const sx = w * 0.60, sy = h * 0.53;
-      // Supporting limbs
       drawJointLine(hx, hy, hx, h * 0.72, charcoal, 15);
       drawJointLine(sx, sy, sx, h * 0.72, skin, 12);
-      // Extending opposite arm & leg
       drawJointLine(sx, sy, sx + 12 + reach * 68, sy + 20 - reach * 24, skin, 13);
       drawJointLine(hx, hy, hx - 14 - reach * 74, hy + 20 - reach * 22, charcoal, 15);
       drawJointLine(sx, sy, hx, hy, emerald, 20);
       drawHead(sx + 24, sy - 10, 19);
+    } else if (type === "bonus_bridge") {
+      const lift = wave * 44;
+      const sx = w * 0.30, sy = h * 0.70;
+      const hx = w * 0.50, hy = h * 0.70 - lift;
+      const kx = w * 0.68, ky = h * 0.55;
+      drawJointLine(sx, sy, hx, hy, emerald, 20);
+      drawJointLine(hx, hy, kx, ky, charcoal, 16);
+      drawJointLine(kx, ky, w * 0.72, h * 0.72, charcoal, 15);
+      drawJointLine(sx, sy, sx + 40, h * 0.72, skin, 11);
+      drawHead(sx - 20, sy - 6, 18);
+    } else if (type === "bonus_calf") {
+      const lift = wave * 24;
+      const x = w * 0.50;
+      drawJointLine(x, h * 0.50 - lift, x, h * 0.72 - lift, charcoal, 16);
+      drawJointLine(x, h * 0.72 - lift, x + 12, h * 0.73, "#ffffff", 11);
+      drawJointLine(x, h * 0.32 - lift, x, h * 0.50 - lift, emerald, 22);
+      drawJointLine(x, h * 0.36 - lift, x - 24, h * 0.48 - lift, skin, 12);
+      drawJointLine(x, h * 0.36 - lift, x + 24, h * 0.48 - lift, skin, 12);
+      drawHead(x, h * 0.24 - lift, 20);
+    } else if (type === "bonus_side_leg") {
+      const x = w * 0.46;
+      const kick = wave * 64;
+      drawJointLine(x, h * 0.48, x - 4, h * 0.73, charcoal, 16);
+      drawJointLine(x + 6, h * 0.48, x + 18 + kick, h * 0.72 - wave * 34, charcoal, 16);
+      drawJointLine(x, h * 0.30, x, h * 0.48, emerald, 22);
+      drawJointLine(x, h * 0.34, x - 26, h * 0.46, skin, 12);
+      drawJointLine(x, h * 0.34, x + 24, h * 0.46, skin, 12);
+      drawHead(x, h * 0.22, 20);
+    } else if (type === "bonus_wall_angel" || type === "bonus_step_jack") {
+      const x = w * 0.50;
+      const spread = type === "bonus_step_jack" ? wave * 38 : 10;
+      const armUp = wave * 64;
+      drawJointLine(x - 6, h * 0.49, x - 10 - spread, h * 0.73, charcoal, 15);
+      drawJointLine(x + 6, h * 0.49, x + 10 + spread, h * 0.73, charcoal, 15);
+      drawJointLine(x, h * 0.30, x, h * 0.49, emerald, 22);
+      drawJointLine(x - 8, h * 0.33, x - 42, h * 0.40 - armUp * 0.6, skin, 12);
+      drawJointLine(x - 42, h * 0.40 - armUp * 0.6, x - 34, h * 0.28 - armUp * 0.5, skin, 12);
+      drawJointLine(x + 8, h * 0.33, x + 42, h * 0.40 - armUp * 0.6, skin, 12);
+      drawJointLine(x + 42, h * 0.40 - armUp * 0.6, x + 34, h * 0.28 - armUp * 0.5, skin, 12);
+      drawHead(x, h * 0.22, 20);
+    } else if (type === "bonus_tricep_dip") {
+      ctx.fillStyle = "#b58d63";
+      ctx.fillRect(w * 0.18, h * 0.52, w * 0.22, h * 0.21);
+      const dip = wave * 34;
+      const sx = w * 0.42, sy = h * 0.44 + dip;
+      const hx = w * 0.50, hy = h * 0.56 + dip;
+      drawJointLine(hx, hy, w * 0.66, h * 0.58, charcoal, 16);
+      drawJointLine(w * 0.66, h * 0.58, w * 0.70, h * 0.73, charcoal, 15);
+      drawJointLine(sx, sy, hx, hy, emerald, 20);
+      drawJointLine(sx, sy, w * 0.37, h * 0.52, skin, 12);
+      drawHead(sx + 6, sy - 24, 19);
+    } else if (type === "bonus_arm_circle") {
+      const x = w * 0.50;
+      const ang = (p / 4) * Math.PI * 2;
+      const dy = Math.sin(ang) * 18;
+      const dx = Math.cos(ang) * 10;
+      drawJointLine(x - 8, h * 0.49, x - 10, h * 0.73, charcoal, 15);
+      drawJointLine(x + 8, h * 0.49, x + 10, h * 0.73, charcoal, 15);
+      drawJointLine(x, h * 0.30, x, h * 0.49, emerald, 22);
+      drawJointLine(x - 8, h * 0.34, x - 72 + dx, h * 0.34 + dy, skin, 12);
+      drawJointLine(x + 8, h * 0.34, x + 72 - dx, h * 0.34 - dy, skin, 12);
+      drawHead(x, h * 0.22, 20);
+    } else if (type === "bonus_standing_march") {
+      const x = w * 0.50;
+      const leftUp = Math.max(0, Math.sin((p / 4) * Math.PI * 2));
+      const rightUp = Math.max(0, -Math.sin((p / 4) * Math.PI * 2));
+      // Left leg
+      drawJointLine(x - 8, h * 0.49, x - 14, h * 0.61 - leftUp * 38, charcoal, 15);
+      drawJointLine(x - 14, h * 0.61 - leftUp * 38, x - 10, h * 0.73 - leftUp * 38, charcoal, 14);
+      // Right leg
+      drawJointLine(x + 8, h * 0.49, x + 14, h * 0.61 - rightUp * 38, charcoal, 15);
+      drawJointLine(x + 14, h * 0.61 - rightUp * 38, x + 10, h * 0.73 - rightUp * 38, charcoal, 14);
+      drawJointLine(x, h * 0.30, x, h * 0.49, emerald, 22);
+      drawJointLine(x - 8, h * 0.35, x - 26, h * 0.44 - rightUp * 16, skin, 12);
+      drawJointLine(x + 8, h * 0.35, x + 26, h * 0.44 - leftUp * 16, skin, 12);
+      drawHead(x, h * 0.22, 20);
+    } else if (type === "bonus_side_plank") {
+      const lift = wave * 28;
+      const sx = w * 0.36, sy = h * 0.56 - lift * 0.3;
+      const hx = w * 0.54, hy = h * 0.64 - lift;
+      drawJointLine(hx, hy, w * 0.72, h * 0.71, charcoal, 16);
+      drawJointLine(sx, sy, hx, hy, emerald, 20);
+      drawJointLine(sx, sy, sx, h * 0.72, skin, 13);
+      drawJointLine(sx + 6, sy, sx + 12, sy - 38, skin, 11);
+      drawHead(sx - 20, sy - 14, 18);
+    } else if (type === "bonus_cat_cow") {
+      const arch = (wave - 0.5) * 32;
+      const hx = w * 0.36, hy = h * 0.54;
+      const sx = w * 0.62, sy = h * 0.54;
+      drawJointLine(hx, hy, hx, h * 0.72, charcoal, 15);
+      drawJointLine(sx, sy, sx, h * 0.72, skin, 12);
+      // Curved spine
+      ctx.strokeStyle = emerald;
+      ctx.lineWidth = 20;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.quadraticCurveTo((hx + sx) / 2, hy - arch, sx, sy);
+      ctx.stroke();
+      drawHead(sx + 24, sy - 6 + arch * 0.4, 18);
+    } else if (type === "bonus_child_pose") {
+      const breathe = wave * 6;
+      const hx = w * 0.32, hy = h * 0.64;
+      const sx = w * 0.54, sy = h * 0.66 - breathe;
+      drawJointLine(hx, hy, w * 0.24, h * 0.72, charcoal, 16);
+      drawJointLine(hx, hy, sx, sy, emerald, 22);
+      drawJointLine(sx, sy, w * 0.78, h * 0.71, skin, 12);
+      drawHead(sx + 16, sy + 4, 17);
     } else {
       // core_hollow
       const lift = wave * 28;
