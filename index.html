@@ -6,6 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EvolveFit" />
+  <meta name="theme-color" content="#1f7a5c" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png" />
   <title>EvolveFit — Adaptive Fitness</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -75,16 +79,25 @@
     }
 
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       background: linear-gradient(135deg, var(--primary), #34a07a);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 18px;
-      box-shadow: 0 6px 16px rgba(31, 122, 92, 0.25);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(31, 122, 92, 0.28);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand h1 {
@@ -196,9 +209,52 @@
     .hero-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+    }
+
+    .hero-showcase {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 6 / 5;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #ece6de;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 24px rgba(10, 42, 31, 0.24);
+      cursor: pointer;
+    }
+
+    .hero-showcase img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .hero-showcase:hover img {
+      transform: scale(1.03);
+    }
+
+    .hero-showcase-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(20, 42, 34, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .focus-badge {
@@ -1040,7 +1096,7 @@
   <div id="mainApp" class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">E</div>
+        <div class="brand-logo"><img src="icons/icon-192.png" alt="EvolveFit App Icon" /></div>
         <div>
           <h1>EvolveFit</h1>
           <div class="sync-pill">
@@ -1068,6 +1124,10 @@
       <div class="today-grid">
         <div class="today-left">
           <div class="card hero-card">
+            <div class="hero-showcase" onclick="openCoachModal('squat_' + state.tiers.squat)" title="Tap to watch your Form Coach">
+              <img src="media/hero_athlete.webp" alt="Athlete exercising in sunlit studio" />
+              <div class="hero-showcase-pill thai">✨ Athlete Mode · พร้อมลุยวันนี้!</div>
+            </div>
             <div class="hero-top">
               <div>
                 <span id="heroFocusBadge" class="focus-badge">Focus: Beginner Friendly</span>
@@ -1283,7 +1343,7 @@
   <div id="supporterView" class="app-shell hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <div class="brand">
-        <div class="brand-logo">E</div>
+        <div class="brand-logo"><img src="icons/icon-192.png" alt="EvolveFit App Icon" /></div>
         <div>
           <h1 style="font-size:18px; margin:0;">Cheer Squad</h1>
           <div class="muted" style="font-size:12px;" id="supporterSubtitle">Live Supporter View</div>
