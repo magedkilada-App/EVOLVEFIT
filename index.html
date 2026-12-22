@@ -888,6 +888,15 @@
         </div>
         <button class="btn-danger" onclick="resetApp()">Reset</button>
       </div>
+
+      <details class="card" style="cursor:pointer;">
+        <summary style="font-size:13px; font-weight:700; color:var(--text-muted);">🔑 Backup or Move Profile to Another iPhone</summary>
+        <p class="muted" style="margin:8px 0;">Copy this private backup code to keep your same Cheer Link and history on a new phone. Do not share this code publicly.</p>
+        <div class="row-gap" style="margin-bottom:8px;">
+          <button class="btn-secondary" onclick="copyBackupCode()">Copy Backup Code</button>
+          <button class="btn-outline" onclick="restoreBackupCode()">Restore Code</button>
+        </div>
+      </details>
     </section>
 
     <!-- TAB 3: APPLE WATCH (THAI) -->
@@ -972,12 +981,13 @@
         <div id="sharePreviewCard" class="share-preview-card"></div>
 
         <div class="row-gap" style="margin-bottom:8px;">
-          <button class="btn-primary" style="padding:11px 12px; font-size:13px;" onclick="copyShareLink()">Copy Share Link</button>
+          <button class="btn-primary" style="padding:11px 12px; font-size:13px;" onclick="copyShareLink()">Copy Cheer Link</button>
           <button class="btn-secondary" onclick="copyLineUpdate()">Copy LINE / WhatsApp</button>
         </div>
-        <button class="btn-outline" style="width:100%;" onclick="openSupporterView(true)">
-          👀 Preview Supporter View
-        </button>
+        <div class="row-gap" style="margin-bottom:8px;">
+          <button class="btn-outline" onclick="copyInviteApp()">🎁 Invite Friends to App</button>
+          <button class="btn-outline" onclick="openSupporterView(true)">👀 Preview Supporter View</button>
+        </div>
       </div>
 
       <div class="section-title">
@@ -995,7 +1005,7 @@
         <div class="brand-logo">E</div>
         <div>
           <h1 style="font-size:18px; margin:0;">Cheer Squad</h1>
-          <div class="muted" style="font-size:12px;">Supporter View</div>
+          <div class="muted" style="font-size:12px;" id="supporterSubtitle">Live Supporter View</div>
         </div>
       </div>
       <button id="exitPreviewBtn" class="btn-secondary" onclick="closeSupporterView()">← Back to App</button>
@@ -1003,8 +1013,8 @@
 
     <div id="supporterDashboard"></div>
 
-    <div class="card">
-      <strong style="font-size:16px; display:block; margin-bottom:8px;">Send Encouragement 💐</strong>
+    <div id="supporterCheerBox" class="card">
+      <strong style="font-size:16px; display:block; margin-bottom:8px;">Send Live Encouragement 💐</strong>
       <div class="quick-chips thai">
         <button class="btn-chip" onclick="useQuickCheer('สู้ๆ นะ! ✌️')">สู้ๆ นะ! ✌️</button>
         <button class="btn-chip" onclick="useQuickCheer('เก่งมากเลย! 🔥')">เก่งมากเลย! 🔥</button>
@@ -1013,7 +1023,21 @@
       </div>
       <input type="text" id="supporterName" placeholder="Your name (e.g., Friend)" style="margin-bottom:8px;" />
       <textarea id="supporterMsg" rows="2" placeholder="Write a warm note..."></textarea>
-      <button class="btn-primary" style="margin-top:10px;" onclick="submitSupporterCheer()">Send Cheer</button>
+      <button id="sendCheerBtn" class="btn-primary" style="margin-top:10px;" onclick="submitSupporterCheer()">Send Live Cheer</button>
+    </div>
+
+    <div id="supporterFeedWrap" class="hidden">
+      <div class="section-title">
+        <span>Recent Cheers</span>
+        <span class="muted" style="font-size:11px;">Updates live</span>
+      </div>
+      <div class="card" id="supporterCheerFeed"></div>
+    </div>
+
+    <div id="startOwnAppCard" class="card hidden" style="text-align:center;">
+      <strong style="font-size:15px; display:block; margin-bottom:4px;">Want your own EvolveFit tracker? 🌿</strong>
+      <p class="muted" style="margin:0 0 12px;">Track adaptive workouts on your iPhone and share your own live Cheer Squad link.</p>
+      <button class="btn-outline" style="width:100%;" onclick="startOwnApp()">Start My Own EvolveFit</button>
     </div>
   </div>
 
@@ -1082,14 +1106,35 @@
 
   <script>
     // =========================================================
-    // SUPABASE CONFIGURATION (Optional — leave blank for Local Mode)
+    // SUPABASE CONFIGURATION (Public publishable key + strict RLS)
     // =========================================================
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://zwmhjlmnztnrtrgzspbj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3lkmq0hiQYYGXbb_wNu8tA_D1cg8s48";
 
     let supabaseClient = null;
     if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatCheerTime(iso) {
+      if (!iso) return "Just now";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      const mins = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (mins < 1) return "Just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return d.toLocaleDateString();
     }
 
     // =========================================================
@@ -1143,12 +1188,21 @@
     const STORAGE_KEY = "evolvefit_state_v2";
 
     function generateId() {
-      return "ef_" + Math.random().toString(36).slice(2, 10);
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "ef_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function generateEditToken() {
+      const bytes = new Uint8Array(24);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+      else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
     }
 
     function getDefaultState() {
       return {
         profileId: generateId(),
+        editToken: generateEditToken(),
         displayName: "Athlete",
         focus: "Balanced Strength",
         directionId: "steady",
@@ -1197,13 +1251,33 @@
     let pendingWatchSummary = "";
     let selectedDirection = state.directionId || "steady";
     let currentTab = "today";
+    let ownerCheerChannel = null;
+    let supporterCheerChannel = null;
+    let activeSupporterShareId = null;
+    let activeSupporterIsPreview = false;
+    let supporterCheers = [];
+    let cloudSynced = false;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = { ...getDefaultState(), ...JSON.parse(raw) };
+          if (!parsed.profileId || parsed.profileId.length < 12) parsed.profileId = generateId();
+          if (!parsed.editToken || parsed.editToken.length < 16) parsed.editToken = generateEditToken();
+          return parsed;
+        }
       } catch (e) {}
       return getDefaultState();
+    }
+
+    function setSyncIndicator(synced, live = false) {
+      cloudSynced = synced;
+      const dot = document.getElementById("syncDot");
+      const lbl = document.getElementById("syncStatus");
+      if (!dot || !lbl) return;
+      dot.classList.toggle("local", !synced);
+      lbl.textContent = synced ? (live ? "Cloud Live" : "Cloud Synced") : "Local Mode";
     }
 
     function saveState() {
@@ -1212,45 +1286,131 @@
     }
 
     async function syncProfileToSupabase() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) return false;
       try {
-        await supabaseClient.from("evolvefit_profiles").upsert({
-          id: state.profileId,
-          display_name: state.displayName,
-          focus: state.focus,
-          streak: state.streak,
-          total_sessions: state.totalSessions,
-          tiers: state.tiers,
-          share_enabled: state.shareEnabled,
-          privacy: state.privacy,
-          updated_at: new Date().toISOString()
+        const { error } = await supabaseClient.rpc("upsert_evolvefit_profile", {
+          p_id: state.profileId,
+          p_edit_token: state.editToken,
+          p_display_name: state.displayName,
+          p_focus: state.focus,
+          p_streak: state.streak,
+          p_total_sessions: state.totalSessions,
+          p_tiers: state.tiers,
+          p_recent_history: (state.history || []).slice(0, 10),
+          p_share_enabled: state.shareEnabled,
+          p_privacy: state.privacy
         });
+        if (error) {
+          console.warn("Supabase profile sync error:", error.message);
+          setSyncIndicator(false);
+          return false;
+        }
+        setSyncIndicator(true, !!ownerCheerChannel);
+        return true;
       } catch (e) {
         console.warn("Supabase profile sync skipped:", e);
+        setSyncIndicator(false);
+        return false;
       }
     }
 
     async function fetchSupabaseCheers() {
       if (!supabaseClient) return;
       try {
-        const { data } = await supabaseClient
-          .from("evolvefit_cheers")
-          .select("*")
-          .eq("profile_id", state.profileId)
-          .order("created_at", { ascending: false });
-        if (data && data.length) {
+        const { data, error } = await supabaseClient.rpc("get_evolvefit_owner_cheers", {
+          p_profile_id: state.profileId,
+          p_edit_token: state.editToken
+        });
+        if (!error && Array.isArray(data) && data.length) {
+          const prevRead = new Set(state.cheers.filter(c => !c.unread).map(c => c.id));
           state.cheers = data.map(c => ({
             id: c.id,
             sender: c.sender_name,
             message: c.message,
-            time: new Date(c.created_at).toLocaleDateString(),
-            thanked: c.thanked,
-            unread: !c.thanked
+            time: formatCheerTime(c.created_at),
+            thanked: !!c.thanked,
+            unread: !c.thanked && !prevRead.has(c.id)
           }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderShareTab();
           updateUnreadBadge();
         }
       } catch (e) {}
+    }
+
+    function subscribeOwnerCheers() {
+      if (!supabaseClient) return;
+      if (ownerCheerChannel) {
+        supabaseClient.removeChannel(ownerCheerChannel);
+        ownerCheerChannel = null;
+      }
+      ownerCheerChannel = supabaseClient
+        .channel("ef-owner-" + state.profileId)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "evolvefit_cheers", filter: `profile_id=eq.${state.profileId}` },
+          payload => {
+            if (payload.eventType === "INSERT" && payload.new) {
+              const row = payload.new;
+              if (!state.cheers.some(c => c.id === row.id)) {
+                // Replace sample demo cheers once real live cheers arrive
+                state.cheers = state.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
+                state.cheers.unshift({
+                  id: row.id,
+                  sender: row.sender_name,
+                  message: row.message,
+                  time: formatCheerTime(row.created_at),
+                  thanked: !!row.thanked,
+                  unread: currentTab !== "share"
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderShareTab();
+                updateUnreadBadge();
+                showToast(`💌 New cheer from ${row.sender_name}!`);
+              }
+            } else if (payload.eventType === "UPDATE" && payload.new) {
+              const existing = state.cheers.find(c => c.id === payload.new.id);
+              if (existing) {
+                existing.thanked = !!payload.new.thanked;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderShareTab();
+              }
+            }
+          }
+        )
+        .subscribe(status => {
+          if (status === "SUBSCRIBED" && cloudSynced) setSyncIndicator(true, true);
+        });
+    }
+
+    function subscribeSupporterCheers(shareId) {
+      if (!supabaseClient || !shareId) return;
+      if (supporterCheerChannel) {
+        supabaseClient.removeChannel(supporterCheerChannel);
+        supporterCheerChannel = null;
+      }
+      supporterCheerChannel = supabaseClient
+        .channel("ef-supporter-" + shareId)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "evolvefit_cheers", filter: `profile_id=eq.${shareId}` },
+          payload => {
+            if (payload.eventType === "INSERT" && payload.new) {
+              const row = payload.new;
+              if (!supporterCheers.some(c => c.id === row.id)) {
+                supporterCheers.unshift(row);
+                renderSupporterCheerFeed();
+              }
+            } else if (payload.eventType === "UPDATE" && payload.new) {
+              const idx = supporterCheers.findIndex(c => c.id === payload.new.id);
+              if (idx >= 0) {
+                supporterCheers[idx] = { ...supporterCheers[idx], thanked: !!payload.new.thanked };
+                renderSupporterCheerFeed();
+              }
+            }
+          }
+        )
+        .subscribe();
     }
 
     // =========================================================
@@ -1450,13 +1610,15 @@
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from("evolvefit_workouts").insert({
-            profile_id: state.profileId,
-            summary,
-            effort: effortLabel,
-            body_feel: feelLabel,
-            adjustment: adj,
-            exercises: state.tiers
+          await syncProfileToSupabase();
+          await supabaseClient.rpc("log_evolvefit_workout", {
+            p_profile_id: state.profileId,
+            p_edit_token: state.editToken,
+            p_summary: summary,
+            p_effort: effortLabel,
+            p_body_feel: feelLabel,
+            p_adjustment: adj,
+            p_exercises: state.tiers
           });
         } catch (e) {}
       }
@@ -1559,11 +1721,37 @@
       } else {
         hist.innerHTML = state.history.map(h => `
           <div class="history-item">
-            <div class="history-meta">${h.date} · ${h.effort} · ${h.bodyFeel}</div>
-            <div class="history-title">${h.summary}</div>
-            <div class="history-adj">${h.adjustment}</div>
+            <div class="history-meta">${escapeHtml(h.date)} · ${escapeHtml(h.effort)} · ${escapeHtml(h.bodyFeel)}</div>
+            <div class="history-title">${escapeHtml(h.summary)}</div>
+            <div class="history-adj">${escapeHtml(h.adjustment)}</div>
           </div>
         `).join("");
+      }
+    }
+
+    function copyBackupCode() {
+      const code = btoa(JSON.stringify({ id: state.profileId, token: state.editToken }));
+      copyText(code, "Backup code copied! Keep it private.");
+    }
+
+    async function restoreBackupCode() {
+      const raw = prompt("Paste your EvolveFit backup code:");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(atob(raw.trim()));
+        if (!parsed.id || !parsed.token || parsed.id.length < 12 || parsed.token.length < 16) {
+          throw new Error("Invalid");
+        }
+        state.profileId = parsed.id;
+        state.editToken = parsed.token;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await syncProfileToSupabase();
+        await fetchSupabaseCheers();
+        subscribeOwnerCheers();
+        renderAll();
+        showToast("Profile restored and synced!");
+      } catch (e) {
+        showToast("Invalid backup code.");
       }
     }
 
@@ -1572,6 +1760,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state = getDefaultState();
       saveState();
+      subscribeOwnerCheers();
       renderAll();
       showToast("Demo reset to starting state.");
     }
@@ -1639,8 +1828,8 @@
       } else {
         preview.innerHTML = `
           <div style="font-size:12px; opacity:0.85;">Live Share Card Preview</div>
-          <div style="font-size:18px; font-weight:800; margin:2px 0 8px;">${state.displayName}'s EvolveFit Journey 🌿</div>
-          ${state.privacy.focus ? `<div style="font-size:12px; margin-bottom:4px;">🎯 Focus: ${state.focus}</div>` : ""}
+          <div style="font-size:18px; font-weight:800; margin:2px 0 8px;">${escapeHtml(state.displayName)}'s EvolveFit Journey 🌿</div>
+          ${state.privacy.focus ? `<div style="font-size:12px; margin-bottom:4px;">🎯 Focus: ${escapeHtml(state.focus)}</div>` : ""}
           ${state.privacy.streak ? `<div style="font-size:12px; margin-bottom:4px;">🔥 ${state.streak}-day streak · ${state.totalSessions} sessions</div>` : ""}
           ${state.privacy.tiers ? `<div style="font-size:12px;">🌱 Tiers: Push T${state.tiers.push+1} · Pull T${state.tiers.pull+1} · Squat T${state.tiers.squat+1} · Core T${state.tiers.core+1}</div>` : ""}
         `;
@@ -1654,11 +1843,11 @@
         feed.innerHTML = state.cheers.map(c => `
           <div class="cheer-item">
             <div>
-              <div class="cheer-sender">${c.sender}</div>
-              <p class="cheer-msg thai">${c.message}</p>
-              <div class="cheer-time">${c.time}</div>
+              <div class="cheer-sender">${escapeHtml(c.sender)}</div>
+              <p class="cheer-msg thai">${escapeHtml(c.message)}</p>
+              <div class="cheer-time">${escapeHtml(c.time)}</div>
             </div>
-            <button class="thank-btn ${c.thanked ? 'thanked' : ''}" onclick="toggleThank('${c.id}')">
+            <button class="thank-btn ${c.thanked ? 'thanked' : ''}" onclick="toggleThank('${escapeHtml(c.id)}')">
               ${c.thanked ? '❤️ Thanked' : '🤍 Thank'}
             </button>
           </div>
@@ -1690,77 +1879,156 @@
       renderShareTab();
     }
 
+    function getBaseUrl() {
+      return window.location.href.split("?")[0].split("#")[0];
+    }
+
     function getShareUrl() {
-      const base = window.location.href.split("?")[0];
-      return `${base}?share=${state.profileId}`;
+      return `${getBaseUrl()}?share=${encodeURIComponent(state.profileId)}`;
     }
 
-    function copyShareLink() {
-      copyText(getShareUrl(), "Share link copied!");
+    async function copyShareLink() {
+      await syncProfileToSupabase();
+      copyText(getShareUrl(), "Live Cheer Link copied!");
     }
 
-    function copyLineUpdate() {
+    async function copyLineUpdate() {
+      await syncProfileToSupabase();
       const msg = `🌿 ${state.displayName}'s EvolveFit Update!\n🔥 ${state.streak}-day streak (${state.totalSessions} sessions)\n🎯 Focus: ${state.focus}\nมาดูความคืบหน้าและส่งกำลังใจให้กันได้ที่นี่เลย:\n${getShareUrl()}`;
       copyText(msg, "Copied LINE / WhatsApp message!");
+    }
+
+    function copyInviteApp() {
+      const msg = `🌿 Join me on EvolveFit! Track adaptive workouts on your iPhone & cheer each other on live:\n${getBaseUrl()}\n(Or cheer my current progress here: ${getShareUrl()})`;
+      copyText(msg, "App invite message copied!");
     }
 
     async function toggleThank(id) {
       const cheer = state.cheers.find(c => c.id === id);
       if (!cheer) return;
       cheer.thanked = !cheer.thanked;
-      saveState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderShareTab();
-      if (supabaseClient && !id.startsWith("c")) {
+      if (supabaseClient && !id.startsWith("c") && !id.startsWith("loc_")) {
         try {
-          await supabaseClient.from("evolvefit_cheers").update({ thanked: cheer.thanked }).eq("id", id);
+          await supabaseClient.rpc("toggle_evolvefit_thank", {
+            p_profile_id: state.profileId,
+            p_edit_token: state.editToken,
+            p_cheer_id: id,
+            p_thanked: cheer.thanked
+          });
         } catch (e) {}
       }
     }
 
     // =========================================================
-    // SUPPORTER VIEW
+    // SUPPORTER VIEW (LIVE CROSS-DEVICE)
     // =========================================================
+    function renderSupporterCheerFeed() {
+      const wrap = document.getElementById("supporterFeedWrap");
+      const feed = document.getElementById("supporterCheerFeed");
+      if (!supporterCheers.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      feed.innerHTML = supporterCheers.map(c => `
+        <div class="cheer-item">
+          <div>
+            <div class="cheer-sender">${escapeHtml(c.sender_name || c.sender)}</div>
+            <p class="cheer-msg thai">${escapeHtml(c.message)}</p>
+            <div class="cheer-time">${escapeHtml(formatCheerTime(c.created_at || c.time))}</div>
+          </div>
+          ${c.thanked ? `<span class="thank-btn thanked">❤️ Thanked</span>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function startOwnApp() {
+      window.location.href = getBaseUrl();
+    }
+
     async function openSupporterView(isPreview = false, sharedId = null) {
+      activeSupporterIsPreview = isPreview;
+      activeSupporterShareId = sharedId || state.profileId;
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       document.getElementById("supporterView").classList.remove("hidden");
       document.getElementById("exitPreviewBtn").classList.toggle("hidden", !isPreview);
+      document.getElementById("startOwnAppCard").classList.toggle("hidden", isPreview);
+      document.getElementById("supporterSubtitle").textContent = isPreview ? "Preview Mode" : "Live Supporter View";
 
-      let profile = {
-        display_name: state.displayName,
-        focus: state.focus,
-        streak: state.streak,
-        total_sessions: state.totalSessions,
-        tiers: state.tiers,
-        privacy: state.privacy,
-        history: state.history
-      };
+      const dash = document.getElementById("supporterDashboard");
+      const cheerBox = document.getElementById("supporterCheerBox");
+      let profile = null;
 
       if (!isPreview && sharedId && supabaseClient) {
+        dash.innerHTML = `<div class="card"><p class="muted" style="margin:0;">Loading live progress…</p></div>`;
         try {
-          const { data } = await supabaseClient
-            .from("evolvefit_profiles")
-            .select("*")
-            .eq("id", sharedId)
-            .single();
-          if (data) profile = { ...profile, ...data };
+          const { data, error } = await supabaseClient.rpc("get_evolvefit_shared_profile", {
+            p_share_id: sharedId
+          });
+          if (!error && data) {
+            if (!data.available) {
+              cheerBox.classList.add("hidden");
+              supporterCheers = [];
+              renderSupporterCheerFeed();
+              dash.innerHTML = `
+                <div class="card">
+                  <strong style="font-size:16px; display:block; margin-bottom:6px;">
+                    ${data.reason === "paused" ? "Sharing is paused" : "Profile not found"}
+                  </strong>
+                  <p class="muted" style="margin:0;">
+                    ${data.reason === "paused"
+                      ? `${escapeHtml(data.display_name || "This athlete")} paused sharing for now. Check back later!`
+                      : "This Cheer Link is not synced yet. Ask your friend to open EvolveFit once with internet connected."}
+                  </p>
+                </div>
+              `;
+              return;
+            }
+            profile = data;
+            supporterCheers = Array.isArray(data.cheers) ? data.cheers : [];
+            subscribeSupporterCheers(sharedId);
+          }
         } catch (e) {}
       }
 
+      if (!profile) {
+        profile = {
+          display_name: state.displayName,
+          focus: state.focus,
+          streak: state.streak,
+          total_sessions: state.totalSessions,
+          tiers: state.tiers,
+          privacy: state.privacy,
+          recent_history: state.history
+        };
+        supporterCheers = state.cheers.map(c => ({
+          id: c.id,
+          sender_name: c.sender,
+          message: c.message,
+          thanked: c.thanked,
+          created_at: c.time
+        }));
+      }
+
+      cheerBox.classList.remove("hidden");
       const priv = profile.privacy || { streak: true, tiers: true, focus: true, history: true };
-      const dash = document.getElementById("supporterDashboard");
+      const recentHist = Array.isArray(profile.recent_history) ? profile.recent_history.slice(0, 5) : [];
+
       dash.innerHTML = `
         <div class="card hero-card">
-          <span class="focus-badge">${priv.focus ? "Focus: " + profile.focus : "EvolveFit Athlete"}</span>
-          <h2>${profile.display_name}'s Progress 🌿</h2>
-          ${priv.streak ? `
+          <span class="focus-badge">${priv.focus && profile.focus ? "Focus: " + escapeHtml(profile.focus) : "EvolveFit Athlete"}</span>
+          <h2>${escapeHtml(profile.display_name)}'s Progress 🌿</h2>
+          ${priv.streak && profile.streak != null ? `
             <div class="hero-stats" style="margin-top:12px; margin-bottom:0; grid-template-columns: repeat(2, 1fr);">
               <div class="stat-box"><span class="stat-val">${profile.streak}</span><span class="stat-lbl">Day Streak</span></div>
               <div class="stat-box"><span class="stat-val">${profile.total_sessions}</span><span class="stat-lbl">Sessions Done</span></div>
             </div>
           ` : ""}
         </div>
-        ${priv.tiers ? `
+        ${priv.tiers && profile.tiers ? `
           <div class="card">
             <strong style="font-size:14px; display:block; margin-bottom:10px;">Current Skill Tiers</strong>
             <div class="row-gap">
@@ -1773,10 +2041,26 @@
             </div>
           </div>
         ` : ""}
+        ${priv.history && recentHist.length ? `
+          <div class="card">
+            <strong style="font-size:14px; display:block; margin-bottom:10px;">Recent Activity</strong>
+            ${recentHist.map(h => `
+              <div class="history-item">
+                <div class="history-meta">${escapeHtml(h.date || "")}${h.effort ? " · " + escapeHtml(h.effort) : ""}</div>
+                <div class="history-title">${escapeHtml(h.summary || "")}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
       `;
+      renderSupporterCheerFeed();
     }
 
     function closeSupporterView() {
+      if (supporterCheerChannel && supabaseClient) {
+        supabaseClient.removeChannel(supporterCheerChannel);
+        supporterCheerChannel = null;
+      }
       document.getElementById("supporterView").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
@@ -1796,9 +2080,49 @@
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const targetId = params.get("share") || state.profileId;
+      const btn = document.getElementById("sendCheerBtn");
+      const targetId = activeSupporterShareId || state.profileId;
 
+      if (supabaseClient) {
+        if (btn) btn.disabled = true;
+        try {
+          if (activeSupporterIsPreview) await syncProfileToSupabase();
+          const { data, error } = await supabaseClient.rpc("send_evolvefit_cheer", {
+            p_share_id: targetId,
+            p_sender_name: sender,
+            p_message: message
+          });
+          if (btn) btn.disabled = false;
+          if (error) {
+            showToast(error.message || "Could not send cheer.");
+            return;
+          }
+          if (data && !supporterCheers.some(c => c.id === data.id)) {
+            supporterCheers.unshift(data);
+            renderSupporterCheerFeed();
+          }
+          if (activeSupporterIsPreview && data && !state.cheers.some(c => c.id === data.id)) {
+            state.cheers = state.cheers.filter(c => c.id !== "c1" && c.id !== "c2");
+            state.cheers.unshift({
+              id: data.id,
+              sender: data.sender_name,
+              message: data.message,
+              time: formatCheerTime(data.created_at),
+              thanked: false,
+              unread: true
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateUnreadBadge();
+          }
+          document.getElementById("supporterMsg").value = "";
+          showToast("Live cheer sent! 💐");
+          return;
+        } catch (e) {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      // Offline fallback (preview mode)
       const newCheer = {
         id: "loc_" + Date.now(),
         sender,
@@ -1807,23 +2131,12 @@
         thanked: false,
         unread: true
       };
-
       state.cheers.unshift(newCheer);
-      saveState();
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("evolvefit_cheers").insert({
-            profile_id: targetId,
-            sender_name: sender,
-            message,
-            thanked: false
-          });
-        } catch (e) {}
-      }
-
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      supporterCheers.unshift({ id: newCheer.id, sender_name: sender, message, thanked: false, created_at: "Just now" });
+      renderSupporterCheerFeed();
       document.getElementById("supporterMsg").value = "";
-      showToast("Cheer sent! 💐");
+      showToast("Cheer saved locally! 💐");
       updateUnreadBadge();
     }
 
@@ -1846,10 +2159,6 @@
     }
 
     function renderAll() {
-      if (supabaseClient) {
-        document.getElementById("syncDot").classList.remove("local");
-        document.getElementById("syncStatus").textContent = "Cloud Synced";
-      }
       renderTodayTab();
       renderProgressTab();
       renderWatchTab();
@@ -1858,13 +2167,16 @@
     }
 
     // INIT
-    (function init() {
+    (async function init() {
       renderAll();
-      fetchSupabaseCheers();
       const params = new URLSearchParams(window.location.search);
       const shareId = params.get("share");
       if (shareId) {
-        openSupporterView(false, shareId);
+        await openSupporterView(false, shareId);
+      } else {
+        await syncProfileToSupabase();
+        await fetchSupabaseCheers();
+        subscribeOwnerCheers();
       }
     })();
   </script>
