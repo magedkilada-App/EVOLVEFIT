@@ -896,6 +896,65 @@
       box-shadow: 0 4px 12px rgba(22, 34, 29, 0.08);
     }
     .ex-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ex-wide-preview {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 0;
+      margin-bottom: 11px;
+      background: #ece6dc;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 18px rgba(22, 34, 29, 0.10);
+      cursor: pointer;
+    }
+    .ex-wide-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+    .ex-wide-preview:hover img { transform: scale(1.015); }
+    .ex-wide-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(22, 34, 29, 0.62);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ex-wide-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7ef0c5;
+      box-shadow: 0 0 6px #7ef0c5;
+    }
+    .ex-wide-play {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(22, 34, 29, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
     .ex-thumb-play {
       position: absolute;
       right: 5px;
@@ -987,7 +1046,7 @@
     }
 
     /* Interactive Animated Video Coach Modal */
-    .coach-sheet { max-width: 520px; }
+    .coach-sheet { max-width: 560px; }
     .coach-layout { display: flex; flex-direction: column; gap: 14px; }
     .coach-stage {
       position: relative;
@@ -997,20 +1056,70 @@
       border: 1.5px solid var(--border);
       aspect-ratio: 1 / 1;
       width: 100%;
+      box-shadow: 0 10px 26px rgba(22, 34, 29, 0.14);
     }
-    #coachCanvas { width: 100%; height: 100%; display: block; }
-    .coach-phase-banner {
+    .coach-stage.wide {
+      aspect-ratio: 16 / 9;
+    }
+    .coach-stage::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 20%;
+      background: linear-gradient(to top, rgba(16, 26, 22, 0.34) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    #coachCanvas, #coachVideo { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .coach-floating-pills {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      display: flex;
+      gap: 6px;
+    }
+    .coach-glass-btn {
+      background: rgba(22, 34, 29, 0.62);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .coach-scrub-wrap {
       position: absolute;
       left: 10px;
       right: 10px;
-      bottom: 10px;
-      background: rgba(22, 34, 29, 0.84);
+      bottom: 8px;
+      z-index: 3;
+    }
+    .coach-scrub-track {
+      width: 100%;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.36);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .coach-scrub-fill {
+      height: 100%;
+      width: 0%;
+      background: #9ef7d4;
+      border-radius: 999px;
+      will-change: width;
+    }
+    .coach-phase-banner {
+      margin-top: 8px;
+      background: #16221d;
       color: #fff;
       padding: 9px 12px;
       border-radius: 12px;
       font-size: 12.5px;
       font-weight: 700;
-      backdrop-filter: blur(8px);
       text-align: center;
     }
     .coach-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
@@ -1797,10 +1906,18 @@
 
       <div class="coach-layout">
         <div>
-          <div class="coach-stage">
-            <canvas id="coachCanvas" width="440" height="440"></canvas>
-            <div id="coachPhaseBanner" class="coach-phase-banner thai"></div>
+          <div id="coachStage" class="coach-stage">
+            <canvas id="coachCanvas" width="640" height="360"></canvas>
+            <video id="coachVideo" class="hidden" autoplay loop muted playsinline></video>
+            <div class="coach-floating-pills">
+              <button id="coachGlassSpeedBtn" class="coach-glass-btn" onclick="toggleCoachSpeed()">1×</button>
+              <button id="coachGlassPlayBtn" class="coach-glass-btn" onclick="toggleCoachPlay()">⏸</button>
+            </div>
+            <div class="coach-scrub-wrap">
+              <div class="coach-scrub-track"><div id="coachScrubFill" class="coach-scrub-fill"></div></div>
+            </div>
           </div>
+          <div id="coachPhaseBanner" class="coach-phase-banner thai"></div>
           <div class="coach-controls">
             <button id="coachPlayBtn" class="btn-primary" style="padding:10px;" onclick="toggleCoachPlay()">⏸ Pause</button>
             <button id="coachSpeedBtn" class="btn-secondary" onclick="toggleCoachSpeed()">🐢 0.5× Slow</button>
@@ -2688,6 +2805,10 @@
       document.getElementById("coachModal").classList.add("open");
       document.getElementById("coachPlayBtn").textContent = "⏸ Pause";
       document.getElementById("coachSpeedBtn").textContent = "🐢 0.5× Slow";
+      const gp = document.getElementById("coachGlassPlayBtn");
+      const gs = document.getElementById("coachGlassSpeedBtn");
+      if (gp) gp.textContent = "⏸";
+      if (gs) gs.textContent = "1×";
       CoachPlayer.start(exKey, phaseIdx => updateCoachPhaseUI(exKey, phaseIdx));
     }
 
@@ -2734,16 +2855,22 @@
     function toggleCoachPlay() {
       const isPlaying = CoachPlayer.togglePlay();
       document.getElementById("coachPlayBtn").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      const gp = document.getElementById("coachGlassPlayBtn");
+      if (gp) gp.textContent = isPlaying ? "⏸" : "▶";
     }
 
     function toggleCoachSpeed() {
       const spd = CoachPlayer.toggleSpeed();
       document.getElementById("coachSpeedBtn").textContent = spd === 0.5 ? "⚡ 1× Normal" : "🐢 0.5× Slow";
+      const gs = document.getElementById("coachGlassSpeedBtn");
+      if (gs) gs.textContent = spd === 0.5 ? "0.5×" : "1×";
     }
 
     function jumpCoachStep(idx) {
       CoachPlayer.jumpTo(idx);
       document.getElementById("coachPlayBtn").textContent = "▶ Play";
+      const gp = document.getElementById("coachGlassPlayBtn");
+      if (gp) gp.textContent = "▶";
     }
 
     function closeCoachModal() {
@@ -3234,12 +3361,7 @@
 
         const card = document.createElement("div");
         card.className = "ex-card" + (completedCount === sets.length ? " completed" : "");
-        card.innerHTML = `
-          <div>
-            <div class="ex-card-row">
-              <button class="ex-thumb-btn" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} demo">
-                ${thumbHtml}
-              </button>
+        const infoHtml = `
               <div class="ex-info">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <div class="ex-pattern">${tree.label} · Tier ${tierIdx + 1}/4</div>
@@ -3256,7 +3378,34 @@
                   <button class="demo-btn" onclick="openCoachModal('${exKey}')">🎬 Form</button>
                   ${aiBtnHtml}
                 </div>
-              </div>
+              </div>`;
+        card.innerHTML = guide.wideThumb && guide.thumb
+          ? `
+          <div>
+            <button class="ex-wide-preview" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} smooth 16:9 demo">
+              <img src="${guide.thumb}" alt="${escapeHtml(guide.nameEn)} smooth studio demo" loading="lazy" />
+              <span class="ex-wide-badge"><span class="ex-wide-dot"></span>HD Studio Motion</span>
+              <span class="ex-wide-play">▶ Full Form</span>
+            </button>
+            <div class="ex-card-row" style="margin-bottom:11px;">
+              ${infoHtml}
+            </div>
+          </div>
+          <div class="sets-row">
+            ${sets.map((done, i) => `
+              <button class="set-btn ${done ? 'done' : ''}" onclick="toggleSet('${key}', ${i})">
+                ${done ? '✓ Set ' + (i + 1) : 'Set ' + (i + 1)}
+              </button>
+            `).join("")}
+          </div>
+        `
+          : `
+          <div>
+            <div class="ex-card-row">
+              <button class="ex-thumb-btn" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} demo">
+                ${thumbHtml}
+              </button>
+              ${infoHtml}
             </div>
           </div>
           <div class="sets-row">

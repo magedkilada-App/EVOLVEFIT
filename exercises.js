@@ -16,8 +16,10 @@ const EXERCISE_GUIDES = {
     tagTh: "อกและแขนแบบอ่อนโยน (มือใหม่)",
     musclesEn: "Chest · Shoulders · Arms",
     musclesTh: "อก · ไหล่ · ต้นแขน",
-    sprite: "media/push_0.webp",
+    sprite: "media/push_0_hd.webp",
+    spriteGrid: { cols: 3, rows: 3, frames: 9, pingPong: true, aspect: "16/9" },
     thumb: "media/push_0_anim.webp",
+    wideThumb: true,
     phasesEn: ["1. Stand tall, hands on wall · Inhale", "2. Bend elbows slowly toward wall", "3. Gentle chest pause · Core tight", "4. Press back smoothly · Exhale"],
     phasesTh: ["1. ยืนตรง มือวางผนัง · หายใจเข้า", "2. งอศอกช้าๆ โน้มตัวเข้าหาผนัง", "3. ค้างใกล้ผนัง 1 วิ · เกร็งท้อง", "4. ดันตัวกลับช้าๆ · หายใจออก"],
     stepsEn: [
@@ -242,8 +244,10 @@ const EXERCISE_GUIDES = {
     tagTh: "ปั้นขาและสะโพก (เหมาะกับมือใหม่)",
     musclesEn: "Glutes · Thighs · Core",
     musclesTh: "สะโพก · ต้นขา · แกนกลาง",
-    sprite: "media/squat_0.webp",
+    sprite: "media/squat_0_hd.webp",
+    spriteGrid: { cols: 3, rows: 2, frames: 6, pingPong: true, aspect: "16/9" },
     thumb: "media/squat_0_anim.webp",
+    wideThumb: true,
     phasesEn: ["1. Stand tall in front of chair · Inhale", "2. Sit hips back smoothly", "3. Tap chair lightly · Stay upright", "4. Stand tall through heels · Exhale"],
     phasesTh: ["1. ยืนตรงหน้าเก้าอี้ · หายใจเข้า", "2. ดันสะโพกไปด้านหลังช้าๆ", "3. แตะเก้าอี้เบาๆ · หลังตรง", "4. ดันส้นเท้ายืนขึ้น · หายใจออก"],
     stepsEn: [
@@ -918,6 +922,68 @@ const CoachPlayer = (() => {
     }
   }
 
+  // Smooth biomechanical 60fps grid ping-pong engine (16:9 Apple Fitness+-style tempo)
+  function mapCycleToGridPos(t, grid) {
+    // t in [0, 1): 0..0.44 eccentric descent, 0.44..0.54 bottom pause, 0.54..0.94 concentric return, 0.94..1.00 top reset
+    const maxIdx = Math.max(1, (grid.frames || 1) - 1);
+    if (!grid.pingPong) {
+      return (t * grid.frames) % grid.frames;
+    }
+    let u = 0;
+    if (t < 0.44) {
+      const k = t / 0.44;
+      u = 0.5 * (1 - Math.cos(Math.PI * k)); // smooth ease-in-out descent
+    } else if (t < 0.54) {
+      u = 1; // controlled pause at peak/bottom
+    } else if (t < 0.94) {
+      const k = (t - 0.54) / 0.40;
+      u = 0.5 * (1 + Math.cos(Math.PI * k)); // smooth ease-in-out return
+    } else {
+      u = 0; // crisp upright start/reset
+    }
+    return u * maxIdx;
+  }
+
+  function mapCycleToPhase(t) {
+    if (t < 0.10 || t >= 0.94) return 0; // 1. Start / Inhale
+    if (t < 0.43) return 1;              // 2. Lower smoothly
+    if (t < 0.57) return 2;              // 3. Controlled pause at bottom
+    return 3;                            // 4. Press / Stand back up · Exhale
+  }
+
+  function drawGridSprite(ctx, w, h, t, grid) {
+    const fw = img.naturalWidth / grid.cols;
+    const fh = img.naturalHeight / grid.rows;
+    const pos = mapCycleToGridPos(t, grid);
+    const maxIdx = Math.max(0, grid.frames - 1);
+    const i0 = Math.min(maxIdx, Math.floor(pos));
+    const i1 = Math.min(maxIdx, i0 + 1);
+    const frac = pos - i0;
+    // Tight smoothstep crossfade only across the middle 60% of each micro-step to stay sharp & fluid
+    let alpha = 0;
+    if (frac > 0.20 && frac < 0.80) {
+      const s = (frac - 0.20) / 0.60;
+      alpha = s * s * (3 - 2 * s);
+    } else if (frac >= 0.80) {
+      alpha = 1;
+    }
+
+    const drawCell = (idx) => {
+      const r = Math.floor(idx / grid.cols);
+      const c = idx % grid.cols;
+      ctx.drawImage(img, c * fw, r * fh, fw, fh, 0, 0, w, h);
+    };
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    drawCell(i0);
+    if (i1 !== i0 && alpha > 0.01) {
+      ctx.globalAlpha = alpha;
+      drawCell(i1);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // Clean animated studio vector figure for the 6 advanced Tier 3/4 exercises
   function drawStudioFallback(ctx, w, h, type, p) {
     const wave = (1 - Math.cos((p / 4) * Math.PI * 2)) / 2; // 0 -> 1 -> 0 smooth motion
@@ -1165,20 +1231,82 @@ const CoachPlayer = (() => {
     ctx.fillText("✨ Studio Motion Guide", 26, 32);
   }
 
+  function syncStageLayout(guide) {
+    const stage = document.getElementById("coachStage");
+    const canvas = document.getElementById("coachCanvas");
+    const video = document.getElementById("coachVideo");
+    const isWide = Boolean(guide && (guide.video || (guide.spriteGrid && guide.spriteGrid.aspect === "16/9")));
+
+    if (stage) stage.classList.toggle("wide", isWide);
+    if (canvas) {
+      const targetW = isWide ? 640 : 440;
+      const targetH = isWide ? 360 : 440;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      canvas.classList.toggle("hidden", Boolean(guide && guide.video));
+    }
+    if (video) {
+      if (guide && guide.video) {
+        if (video.getAttribute("src") !== guide.video) {
+          video.src = guide.video;
+        }
+        video.classList.remove("hidden");
+        video.playbackRate = speed;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.removeAttribute("src");
+        video.classList.add("hidden");
+      }
+    }
+  }
+
+  function updateScrubBar(normProgress) {
+    const fill = document.getElementById("coachScrubFill");
+    if (fill) {
+      fill.style.width = `${Math.max(0, Math.min(100, normProgress * 100)).toFixed(2)}%`;
+    }
+  }
+
   function renderFrame() {
     const canvas = document.getElementById("coachCanvas");
     if (!canvas || !currentKey) return;
-    const ctx = canvas.getContext("2d");
     const guide = EXERCISE_GUIDES[currentKey];
     if (!guide) return;
 
-    if (guide.sprite && img && imgLoaded) {
-      drawSprite(ctx, canvas.width, canvas.height, progress);
-    } else {
-      drawStudioFallback(ctx, canvas.width, canvas.height, guide.animType || "core_hollow", progress);
+    if (guide.video) {
+      const video = document.getElementById("coachVideo");
+      const dur = (video && video.duration) ? video.duration : 4;
+      const t = video ? ((video.currentTime % dur) / dur) : 0;
+      updateScrubBar(t);
+      const phaseIdx = mapCycleToPhase(t);
+      if (phaseIdx !== lastPhaseIdx) {
+        lastPhaseIdx = phaseIdx;
+        if (onPhaseChange) onPhaseChange(phaseIdx);
+      }
+      return;
     }
 
-    const phaseIdx = Math.floor(progress) % 4;
+    const ctx = canvas.getContext("2d");
+    let phaseIdx = 0;
+
+    if (guide.spriteGrid && guide.sprite && img && imgLoaded) {
+      const t = (progress % 4) / 4; // normalize 0..4 to 0..1 cycle
+      drawGridSprite(ctx, canvas.width, canvas.height, t, guide.spriteGrid);
+      updateScrubBar(t);
+      phaseIdx = mapCycleToPhase(t);
+    } else if (guide.sprite && img && imgLoaded) {
+      drawSprite(ctx, canvas.width, canvas.height, progress);
+      updateScrubBar((progress % 4) / 4);
+      phaseIdx = Math.floor(progress) % 4;
+    } else {
+      drawStudioFallback(ctx, canvas.width, canvas.height, guide.animType || "core_hollow", progress);
+      updateScrubBar((progress % 4) / 4);
+      phaseIdx = Math.floor(progress) % 4;
+    }
+
     if (phaseIdx !== lastPhaseIdx) {
       lastPhaseIdx = phaseIdx;
       if (onPhaseChange) onPhaseChange(phaseIdx);
@@ -1189,9 +1317,11 @@ const CoachPlayer = (() => {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
-    if (playing) {
-      // ~1.05 sec per frame at 1x -> smooth 4.2s rep cycle
-      progress = (progress + dt * 0.95 * speed) % 4;
+    const guide = currentKey ? EXERCISE_GUIDES[currentKey] : null;
+    if (playing && !(guide && guide.video)) {
+      // Smooth 3.4s natural rep tempo for HD grid loops; 4.2s for legacy 4-frame sprites
+      const rate = (guide && guide.spriteGrid) ? 1.18 : 0.95;
+      progress = (progress + dt * rate * speed) % 4;
     }
     renderFrame();
     rafId = requestAnimationFrame(tick);
@@ -1210,7 +1340,8 @@ const CoachPlayer = (() => {
     img = null;
 
     const guide = EXERCISE_GUIDES[key];
-    if (guide && guide.sprite) {
+    syncStageLayout(guide);
+    if (guide && guide.sprite && !guide.video) {
       img = new Image();
       img.onload = () => { imgLoaded = true; renderFrame(); };
       img.src = guide.sprite;
@@ -1221,21 +1352,44 @@ const CoachPlayer = (() => {
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
+    const video = document.getElementById("coachVideo");
+    if (video) video.pause();
   }
 
   function togglePlay() {
     playing = !playing;
     lastTs = 0;
+    const guide = currentKey ? EXERCISE_GUIDES[currentKey] : null;
+    if (guide && guide.video) {
+      const video = document.getElementById("coachVideo");
+      if (video) playing ? video.play().catch(() => {}) : video.pause();
+    }
     return playing;
   }
 
   function toggleSpeed() {
     speed = speed === 1 ? 0.5 : 1;
+    const video = document.getElementById("coachVideo");
+    if (video) video.playbackRate = speed;
     return speed;
   }
 
   function jumpTo(idx) {
-    progress = idx;
+    const guide = currentKey ? EXERCISE_GUIDES[currentKey] : null;
+    if (guide && guide.spriteGrid) {
+      // Map step dots 0,1,2,3 to representative points in the ping-pong rep cycle
+      const targets = [0.02, 0.24, 0.49, 0.74];
+      progress = (targets[idx] ?? 0) * 4;
+    } else if (guide && guide.video) {
+      const video = document.getElementById("coachVideo");
+      if (video && video.duration) {
+        const targets = [0.02, 0.24, 0.49, 0.74];
+        video.currentTime = (targets[idx] ?? 0) * video.duration;
+        video.pause();
+      }
+    } else {
+      progress = idx;
+    }
     playing = false;
     lastPhaseIdx = -1;
     renderFrame();
