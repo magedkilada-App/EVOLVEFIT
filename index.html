@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
-  <script src="exercises.js?v=20261224a"></script>
+  <script src="exercises.js?v=20261224b"></script>
   <script src="camera-coach.js"></script>
   <style>
     :root {
@@ -3442,12 +3442,7 @@
 
         const card = document.createElement("div");
         card.className = "ex-card" + (completedCount === sets.length ? " completed" : "");
-        card.innerHTML = `
-          <div>
-            <div class="ex-card-row">
-              <button class="ex-thumb-btn" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} demo">
-                <div class="ex-thumb-fallback" style="font-size:28px;">${guide.icon || "✨"}<span style="font-size:10px; margin-top:2px;">▶ Form</span></div>
-              </button>
+        const bonusInfoHtml = `
               <div class="ex-info">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <div class="ex-pattern">✨ My Extra Move</div>
@@ -3461,7 +3456,34 @@
                   <button class="demo-btn" onclick="openCoachModal('${exKey}')">🎬 Form</button>
                   ${aiBtnHtml}
                 </div>
-              </div>
+              </div>`;
+        card.innerHTML = guide.wideThumb && guide.video
+          ? `
+          <div>
+            <button class="ex-wide-preview" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} smooth studio video">
+              <video src="${guide.video}" ${guide.videoPoster ? `poster="${guide.videoPoster}"` : ""} autoplay loop muted playsinline webkit-playsinline preload="metadata" aria-label="${escapeHtml(guide.nameEn)} smooth studio video"></video>
+              <span class="ex-wide-badge"><span class="ex-wide-dot"></span>Studio Video</span>
+              <span class="ex-wide-play">▶ Full Form</span>
+            </button>
+            <div class="ex-card-row" style="margin-bottom:11px;">
+              ${bonusInfoHtml}
+            </div>
+          </div>
+          <div class="sets-row">
+            ${sets.map((done, i) => `
+              <button class="set-btn ${done ? 'done' : ''}" onclick="toggleCustomSet('${exKey}', ${i})">
+                ${done ? '✓ Set ' + (i + 1) : 'Set ' + (i + 1)}
+              </button>
+            `).join("")}
+          </div>
+        `
+          : `
+          <div>
+            <div class="ex-card-row">
+              <button class="ex-thumb-btn" onclick="openCoachModal('${exKey}')" aria-label="Watch ${escapeHtml(guide.nameEn)} demo">
+                <div class="ex-thumb-fallback" style="font-size:28px;">${guide.icon || "✨"}<span style="font-size:10px; margin-top:2px;">▶ Form</span></div>
+              </button>
+              ${bonusInfoHtml}
             </div>
           </div>
           <div class="sets-row">
