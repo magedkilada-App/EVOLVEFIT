@@ -16,6 +16,8 @@ const EXERCISE_GUIDES = {
     tagTh: "อกและแขนแบบอ่อนโยน (มือใหม่)",
     musclesEn: "Chest · Shoulders · Arms",
     musclesTh: "อก · ไหล่ · ต้นแขน",
+    video: "media/push_0.mp4",
+    videoPoster: "media/push_0_poster.webp",
     sprite: "media/push_0_hd.webp",
     spriteGrid: { cols: 3, rows: 3, frames: 9, pingPong: true, aspect: "16/9" },
     thumb: "media/push_0_anim.webp",
@@ -244,6 +246,8 @@ const EXERCISE_GUIDES = {
     tagTh: "ปั้นขาและสะโพก (เหมาะกับมือใหม่)",
     musclesEn: "Glutes · Thighs · Core",
     musclesTh: "สะโพก · ต้นขา · แกนกลาง",
+    video: "media/squat_0.mp4",
+    videoPoster: "media/squat_0_poster.webp",
     sprite: "media/squat_0_hd.webp",
     spriteGrid: { cols: 3, rows: 2, frames: 6, pingPong: true, aspect: "16/9" },
     thumb: "media/squat_0_anim.webp",
@@ -1249,15 +1253,21 @@ const CoachPlayer = (() => {
     }
     if (video) {
       if (guide && guide.video) {
+        if (guide.videoPoster) video.poster = guide.videoPoster;
         if (video.getAttribute("src") !== guide.video) {
           video.src = guide.video;
         }
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
         video.classList.remove("hidden");
+        video.currentTime = 0;
         video.playbackRate = speed;
         video.play().catch(() => {});
       } else {
         video.pause();
         video.removeAttribute("src");
+        video.removeAttribute("poster");
         video.classList.add("hidden");
       }
     }
@@ -1376,17 +1386,17 @@ const CoachPlayer = (() => {
 
   function jumpTo(idx) {
     const guide = currentKey ? EXERCISE_GUIDES[currentKey] : null;
-    if (guide && guide.spriteGrid) {
-      // Map step dots 0,1,2,3 to representative points in the ping-pong rep cycle
-      const targets = [0.02, 0.24, 0.49, 0.74];
-      progress = (targets[idx] ?? 0) * 4;
-    } else if (guide && guide.video) {
+    if (guide && guide.video) {
       const video = document.getElementById("coachVideo");
       if (video && video.duration) {
-        const targets = [0.02, 0.24, 0.49, 0.74];
+        const targets = [0.02, 0.28, 0.50, 0.76];
         video.currentTime = (targets[idx] ?? 0) * video.duration;
         video.pause();
       }
+    } else if (guide && guide.spriteGrid) {
+      // Map step dots 0,1,2,3 to representative points in the ping-pong rep cycle
+      const targets = [0.02, 0.24, 0.49, 0.74];
+      progress = (targets[idx] ?? 0) * 4;
     } else {
       progress = idx;
     }
